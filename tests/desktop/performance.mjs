@@ -340,7 +340,7 @@ export async function qualityPerformance({
       await b.frame();
       const visibleMs = performance.now() - began;
       const paused = document.querySelector(
-        '[aria-label="Subtitle issues"] header [role="status"]',
+        '[aria-label="Subtitle issues and fixes"] header [role="status"]',
       ).textContent;
       const first = await b.read({ restart: true });
       await window.__TAURI__.core.invoke('quality_cancel', { id: first.id });
@@ -453,9 +453,13 @@ export async function qualityPerformance({
     );
     await chooseCommand(browser, 'problems');
     await until('large Issues tab visible', () =>
-      browser.$('button=Check again').then((button) => button.isExisting()),
+      browser
+        .$('.review-dock button[aria-label="Check again"]')
+        .then((button) => button.isExisting()),
     );
-    await (await browser.$('button=Check again')).click();
+    await (
+      await browser.$('.review-dock button[aria-label="Check again"]')
+    ).click();
     await until('large findings restored', async () =>
       browser.execute(
         () => document.querySelectorAll('.finding').length === 100,

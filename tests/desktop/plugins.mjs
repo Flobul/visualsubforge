@@ -788,6 +788,371 @@ export async function pluginWorkflow({
           bytes: Buffer.byteLength(expected),
         });
       }
+    if (!withNativePreview) {
+      // Isolate grants, language settings and recovery from the format matrix.
+      const profile = join(root, 'mixed-review');
+      const manifest = join(profile, 'manifest.json');
+      const file = join(profile, 'mixed.srt');
+      await mkdir(profile);
+      await writeFile(
+        manifest,
+        JSON.stringify({
+          version: 1,
+          id: 'test.quotes',
+          name: 'Quote pairs',
+          api: 'vsf-1',
+          entry: 'main.js',
+          requires: ['rules', 'fixes'],
+        }),
+      );
+      await writeFile(
+        join(profile, 'main.js'),
+        `VSFPlugin={
+        check(c){return /[“”]/.test(c.text)?'Curly quotes':''},
+        fix(c,h){h.update(c.id,{text:c.text.replace(/[“”]/g,'"')})}
+      }`,
+      );
+      const original = `1
+00:00:00,000 --> 00:00:02,000
+One
+
+2
+00:00:03,000 --> 00:00:03,300
+Two
+
+3
+00:00:05,000 --> 00:00:08,500
+This line is too long to fit on a single line of text.
+
+4
+00:00:09,000 --> 00:00:10,500
+“Ready?”
+
+5
+00:00:11,000 --> 00:00:12,500
+“Go”
+
+6
+00:00:13,000 --> 00:00:15,000
+Zzyyxx
+
+7
+00:00:16,000 --> 00:00:18,100
+Seven
+
+8
+00:00:18,000 --> 00:00:20,000
+Eight
+`;
+      const inline = join(profile, 'inline.srt');
+      const conflict = join(profile, 'conflict.srt');
+      const multiple = join(profile, 'multiple.srt');
+      await writeFile(file, original);
+      await writeFile(inline, original);
+      await writeFile(
+        conflict,
+        original.replace('This line is', 'This “line” is'),
+      );
+      await writeFile(
+        multiple,
+        original
+          .replace(
+            '“Ready?”',
+            'This line is too long to fit on a single line of text.',
+          )
+          .replaceAll('This line is', 'This “line” is'),
+      );
+      const waitForBatch = (label) =>
+        until(label, () =>
+          browser.execute(
+            (label) =>
+              document
+                .querySelector('.review-dock .apply-all:enabled')
+                ?.textContent.trim() === label,
+            label,
+          ),
+        );
+      const hit = (selector) =>
+        until(selector, () =>
+          browser.execute((selector) => {
+            const control = document.querySelector(
+              '.review-dock ' + selector + ':enabled',
+            );
+            if (!control) return false;
+            control.click();
+            return true;
+          }, selector),
+        );
+      const openSource = async (path) => {
+        await ready();
+        await menu('openSubtitles');
+        const opened = await documentIs('open ' + path, (d) =>
+          samePath(d.path, path),
+        );
+        await ready();
+        return opened;
+      };
+      // The default profile can shorten the same endpoint for both speed
+      // and spacing. Excluding the small gap trim must also exclude the larger trim.
+      const gap = join(profile, 'gap.srt');
+      await writeFile(
+        gap,
+        '1\n00:00:01,000 --> 00:00:03,700\nNo.\n\n2\n00:00:03,750 --> 00:00:05,550\nNo.\n',
+      );
+      browser = await restart([{ kind: 'subtitles', path: gap }], profile);
+      const pair = await openSource(gap);
+      await menu('fixGaps');
+      await waitForBatch('Apply filtered (1)');
+      await hit('.finding .primary');
+      await until('30 ms gap trim', () =>
+        browser.execute(() =>
+          document
+            .querySelector('.review-dock .proposal')
+            ?.textContent.includes('00:00:03.670'),
+        ),
+      );
+      await hit('.finding input:checked');
+      await click('Reset filters');
+      await click('Apply All (1)');
+      const trimmed = await documentIs(
+        'apply remaining speed fix',
+        (d) => d.revision === pair.revision + 1,
+      );
+      assert.deepEqual(trimmed.cues[0], pair.cues[0]);
+      assert.equal(trimmed.cues[1].endMs, 4850);
+      await click('Undo');
+      await documentIs('gap pair restored', (d) => !d.dirty);
+      await ready();
+      await record({
+        step: 'Gap exclusion survived the larger combined speed proposal',
+      });
+      const baseline = await invoke('preferences_get');
+      const draft = structuredClone(baseline);
+      const { epoch } = (await invoke('quality_settings')).current;
+      draft.quality.id = 'mixed-review';
+      draft.quality.name = 'Mixed review';
+      draft.quality.limitations = [];
+      draft.quality.languageTools = {
+        dictionary: 'en-US',
+        spelling: true,
+        typography: false,
+        capitalization: false,
+        dialogueMarkers: false,
+      };
+      draft.quality.rules.speed.enabled = false;
+      draft.quality.timing.sceneBeforeMs =
+        draft.quality.timing.sceneAfterMs = 0;
+      draft.timing = { ...draft.timing, ...draft.quality.timing };
+      await invoke('preferences_save', { baseline, draft, epoch });
+      browser = await restart(
+        [
+          { kind: 'subtitles', path: file },
+          { kind: 'plugin', path: manifest },
+          { kind: 'subtitles', path: inline },
+          { kind: 'subtitles', path: conflict },
+          { kind: 'subtitles', path: multiple },
+        ],
+        profile,
+      );
+      await ready();
+      await menu('openSubtitles');
+      const before = await documentIs(
+        'mixed source',
+        (d) => d.loaded && d.cues.length === 8,
+      );
+      await open();
+      await click('Choose plugin…');
+      await click('Run checker');
+      for (const [index, key] of [
+        'automatic',
+        'suggest',
+        'include',
+      ].entries()) {
+        await until('enable ' + key, () =>
+          browser.execute((index) => {
+            const e = document.querySelectorAll(
+              'dialog[open] .automatic input',
+            )[index];
+            if (!e || e.disabled) return false;
+            if (!e.checked) e.click();
+            return true;
+          }, index),
+        );
+        await until('persist ' + key, async () => {
+          const [grant] = await invoke('automatic_choices');
+          return !!grant && (index === 0 || grant[key]);
+        });
+      }
+      await click('Close plugins');
+      await ready();
+      if (!(await browser.$('.review-dock .apply-all').isExisting()))
+        await menu('problems');
+      const rows = () =>
+        browser.execute(() =>
+          Array.from(
+            document.querySelectorAll('.review-dock .finding'),
+            (row) => row.textContent,
+          ),
+        );
+      await until(
+        'six mixed findings',
+        async () => (await rows()).length === 6,
+      );
+      assert.deepEqual((await status()).cues, before.cues);
+      await click('Apply All (4)');
+      const accepted = await documentIs(
+        'single mixed edit',
+        (d) => d.revision === before.revision + 1,
+      );
+      assert.equal(accepted.cues[3].text, '"Ready?"');
+      assert.equal(accepted.cues[4].text, '"Go"');
+      assert.ok(accepted.cues[2].text.includes('\n'));
+      assert.equal(accepted.cues[5].text, 'Zzyyxx');
+      assert.ok(accepted.cues[6].endMs <= accepted.cues[7].startMs);
+      assert.notEqual(accepted.cues[1].endMs, before.cues[1].endMs);
+      await until('manual spelling only', async () => {
+        const remaining = await rows();
+        return remaining.length === 1 && remaining[0].includes('Spelling');
+      });
+      await click('Undo');
+      const undone = await documentIs('undo mixed edit', (d) => d.canRedo);
+      assert.deepEqual(undone.cues, before.cues);
+      assert.equal(undone.canUndo, false);
+      await click('Redo');
+      const redone = await documentIs(
+        'redo mixed edit',
+        (d) => !d.canRedo && d.canUndo,
+      );
+      assert.deepEqual(redone.cues, accepted.cues);
+      await ready();
+      await menu('save');
+      await click('Save subtitles only');
+      await documentIs('mixed batch saved', (d) => !d.dirty);
+      await ready();
+      const saved = await readFile(file, 'utf8');
+      for (const cue of accepted.cues)
+        assert.ok(saved.replaceAll('\r\n', '\n').includes(cue.text));
+      report.controls.push({
+        name: 'Issues & Fixes mixed batch',
+        findings: 6,
+        proposals: 4,
+        remaining: 1,
+        oneUndoRedo: true,
+      });
+      await record({
+        step: 'Integrated checker and native fixes, one Undo and Redo',
+      });
+
+      // Apply one fix in isolation, then finish the file in a single batch.
+      const fresh = await openSource(inline);
+      await hit('.finding[data-index="1"] input:checked');
+      await hit('.finding[data-index="2"] .primary');
+      await click('Apply & next');
+      const single = await documentIs(
+        'inline reflow',
+        (d) => d.revision === fresh.revision + 1,
+      );
+      assert.deepEqual(single.cues[2], accepted.cues[2]);
+      assert.deepEqual(single.cues[1], fresh.cues[1]);
+      await click('Apply All (2)');
+      const rest = await documentIs(
+        'batch without excluded duration',
+        (d) => d.revision === single.revision + 1,
+      );
+      assert.deepEqual(rest.cues, accepted.cues.with(1, fresh.cues[1]));
+      await click('Undo');
+      const rollback = await documentIs(
+        'undo remaining fixes',
+        (d) => d.revision === rest.revision + 1,
+      );
+      assert.deepEqual(rollback.cues, single.cues);
+      await ready();
+      await click('Undo');
+      await documentIs('undo inline fix', (d) => !d.dirty);
+      await record({
+        step: 'Unticked duration survived Apply & next and Apply All',
+      });
+
+      // The checker writes three cues as a unit. One text overlap requires a
+      // choice, but must not prevent correcting the other two quote pairs.
+      const competing = await openSource(conflict);
+      await waitForBatch('Apply All (2)');
+      const reflow = '.finding input[aria-label="Include Cue 3 · Line length"]';
+      await hit(reflow + ':not(:checked)');
+      await waitForBatch('Apply All (3)');
+      await hit('.finding[data-index="3"] input:not(:checked)');
+      assert.equal(
+        await browser.execute(
+          (selector) => document.querySelector(selector).checked,
+          reflow,
+        ),
+        false,
+      );
+      await click('Apply All (3)');
+      const quoted = await documentIs(
+        'checker chosen over reflow',
+        (d) => d.revision === competing.revision + 1,
+      );
+      assert.equal(
+        quoted.cues[2].text,
+        competing.cues[2].text.replace(/[“”]/g, '"'),
+      );
+      assert.deepEqual(quoted.cues.slice(3, 5), accepted.cues.slice(3, 5));
+      await click('Undo');
+      const restored = await documentIs(
+        'undo competing selection',
+        (d) => !d.dirty,
+      );
+      assert.deepEqual(restored.cues, competing.cues);
+      await ready();
+      await record({
+        step: 'Explicit checker choice preserved every linked edit and excluded reflow',
+      });
+
+      // Displacing a reflow is temporary. An explicit timing rejection is not.
+      const long = await openSource(multiple);
+      await waitForBatch('Apply All (2)');
+      await hit('.finding[data-index="1"] input:checked');
+      await waitForBatch('Apply All (1)');
+      await hit('.finding[data-index="4"] input:not(:checked)');
+      await click('Apply All (2)');
+      const straight = await documentIs(
+        'checker chosen over two reflows',
+        (d) => d.revision === long.revision + 1,
+      );
+      assert.deepEqual(straight.cues[1], long.cues[1]);
+      for (const i of [2, 3, 4])
+        assert.equal(
+          straight.cues[i].text,
+          long.cues[i].text.replace(/[“”]/g, '"'),
+        );
+      await waitForBatch('Apply All (2)');
+      await browser.saveScreenshot(join(evidence, 'eligible-reflows.png'));
+      await click('Apply All (2)');
+      const wrapped = await documentIs(
+        'apply both newly eligible reflows',
+        (d) => d.revision === straight.revision + 1,
+      );
+      assert.deepEqual(wrapped.cues[1], long.cues[1]);
+      for (const i of [2, 3]) {
+        assert.ok(wrapped.cues[i].text.includes('\n'));
+        assert.equal(
+          wrapped.cues[i].text.replace('\n', ' '),
+          straight.cues[i].text,
+        );
+      }
+      await click('Undo');
+      const unwrapped = await documentIs('undo both reflows', (d) => d.canRedo);
+      assert.deepEqual(unwrapped.cues, straight.cues);
+      await ready();
+      await click('Undo');
+      const curly = await documentIs('undo quotes', (d) => !d.dirty);
+      assert.deepEqual(curly.cues, long.cues);
+      await ready();
+      await record({
+        step: 'Both reflows returned after applying quotes, preserving the rejected duration',
+      });
+    }
     report.status = 'passed';
     await save();
   } catch (error) {

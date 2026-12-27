@@ -15,7 +15,7 @@ import { featureCommands } from "../../../i18n/en-features";
   <span class="av cli">CLI · <code>vsf check</code>, <code>vsf stats</code></span>
 </div>
 
-<Screenshot scene="q1" variant="docs" caption="The Issues tab shows the rule, measured value and limit for each finding." />
+<Screenshot scene="q1" variant="docs" caption="The earlier Issues tab shows the rule, measured value and limit for each finding." />
 
 ## How it works
 
@@ -46,9 +46,11 @@ The **Fix** count covers the issue groups the whole plan can resolve. A single t
 
 **Fix** applies the changes to this cue in one Undo step. If a correction would make a flagged line longer or turn a line-length warning into a violation, VSF skips that correction. Other fixes can still apply. Check any remaining lines and shorten them by hand.
 
-## Fix timing issues
+## Issues & Fixes
 
-Choose **Review timing fixes…** on the Issues tab to preview gaps, reading speed and shot-change repairs. Select the proposed changes you want, then apply them in one Undo step. See <a href={sitePath("features/timing-repairs/")}>Timing repairs</a> for rule priority, dependencies and partial changes.
+**Preview in 0.4.0-beta.2.** Open **Review → Issues & Fixes**. Drag the divider beside the cue list for more room. Each standard layout remembers its width on your computer. Custom rows keep their widths with the saved layout. Select a finding to see its explanation and any suggested correction. The tab counts findings. The affected-cue count includes linked cues. The Apply button counts checked proposals. For example, one checker finding can lead to a single proposal that edits two cues.
+
+Eligible corrections start checked. Filter by rule, severity, source or **Fixable only** and uncheck anything you want to keep. An unchecked cue end stays unchecked after **Apply & next**, Undo or a filter change, even if a new check suggests a different trim. Tick it again to include it. **Show changes** is optional. **Apply All** commits immediately across all matching pages, with one Undo for the batch. Use **Apply filtered** or **Apply selected** to limit the scope. Finish any pending cue draft before applying. See <a href={sitePath("features/timing-repairs/")}>Timing repairs</a> for rule priority, dependencies and partial changes.
 
 ## Run your own checkers
 
@@ -65,11 +67,17 @@ Select a checker and expand **Plugin preferences and settings**. Choose **Overri
 
 Tick the packages to include, choose all or selected cues and select **Run enabled**. For a single package, use **Run checker**. Imported settings and order survive restarts. Choose **Refresh** to review changed scripts, **Relocate…** for a moved pack or **Forget folder** to remove its settings.
 
-For a VSF or manually packaged checker, choose its `manifest.json` with **Choose plugin…** or **Add checker…** in this window. These manifest choices clear when the window closes. In VSF 0.3.1 the list holds 32 packages, including disabled entries and manual manifests. Shared scripts do not take a slot.
+For a VSF or manually packaged checker, choose its `manifest.json` with **Choose plugin…** or **Add checker…** in this window. By default these manifest choices clear when the window closes. In VSF 0.3.1 the list holds 32 packages, including disabled entries and manual manifests. Shared scripts do not take a slot.
 
 Filter findings by checker or selected cues. Choose a cue number to return to the editor. If results are incomplete, check the message above the list before relying on them. To try a fix, select one package and choose **Preview plugin fixes**. Accepting its changes creates one Undo step.
 
 If a trusted fix preview times out, choose **Retry this preview with a 3 s limit**. This gives just that preview more time. You can cancel it. A failed preview leaves your subtitles and Undo history intact.
+
+### Use a checker in Issues & Fixes
+
+**Preview in 0.4.0-beta.2.** Select a trusted checker. For a manifest, use **Run checker** once to verify its version. Select **Check automatically in Issues & Fixes** to check every document, then **Suggest corrections** to see a preview in the list. Enable **Include eligible corrections in Apply All** only if you want those proposals selected by default. These choices save the package version and settings across restarts.
+
+One checker can propose a single correction involving several cues. Review all affected cues before applying it. You can clear its checkbox to leave the entire group alone. If a built-in fix and the checker propose different changes to the same line, review the alternatives. Selecting one clears the competing fixes for this batch. After applying a quote correction, you can apply newly eligible line breaks in the next batch. Fixes you explicitly unchecked stay unchecked. Applying a batch takes one Undo step. If the package changes, review it again before enabling automatic checks.
 
 ### Writing a plugin
 

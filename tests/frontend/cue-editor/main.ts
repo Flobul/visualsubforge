@@ -491,6 +491,8 @@ Object.defineProperty(window, '__TAURI_INTERNALS__', {
           host.dataset.accepted = command;
           return structuredClone(snapshot);
         }
+        case 'automatic_choices':
+          return [];
         case 'plugin_choices':
           if (!new URLSearchParams(location.search).has('directEdge'))
             return [];
@@ -1571,7 +1573,7 @@ async function run() {
     button('Show all issues in file').click();
     await until(() => {
       const findings = host.querySelectorAll(
-        '[aria-label="Subtitle issues"] .finding',
+        '[aria-label="Subtitle issues and fixes"] .finding',
       );
       return (
         [...findings].filter((finding) =>
@@ -1580,7 +1582,9 @@ async function run() {
       );
     });
     const listedIssues = [
-      ...host.querySelectorAll('[aria-label="Subtitle issues"] .finding'),
+      ...host.querySelectorAll(
+        '[aria-label="Subtitle issues and fixes"] .finding',
+      ),
     ]
       .filter((finding) =>
         finding.querySelector('button')?.textContent?.startsWith('Cue 3 ·'),

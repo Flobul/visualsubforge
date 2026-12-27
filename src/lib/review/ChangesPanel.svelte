@@ -703,6 +703,11 @@
     scrollbar-gutter: stable;
     font-variant-numeric: tabular-nums;
   }
+  /* Keep Tab within comparison options from scrolling the workspace.
+     Comment threads manage their own scroll position for inline errors. */
+  section[data-comment-pane]:has(> .overview details:focus-within) {
+    scroll-padding-block: 8px;
+  }
   section > .filters {
     flex-wrap: nowrap;
     align-items: center;

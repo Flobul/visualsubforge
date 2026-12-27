@@ -308,7 +308,7 @@
 <style>
   .review-dock {
     container-type: inline-size;
-    flex: 0 0 42%;
+    flex: 0 0 var(--review-stacked, var(--review-size, 42%));
     overflow: hidden;
     min-width: 0;
     min-height: 0;
@@ -321,11 +321,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 6px;
     padding: 3px 6px;
   }
   nav {
     display: flex;
     gap: 2px;
+    flex-wrap: wrap;
     padding: 0;
     border-bottom: 1px solid var(--line);
     min-width: 0;
@@ -333,11 +335,13 @@
   }
   button {
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
+    hyphens: manual;
     min-width: 0;
   }
   nav button {
     flex: 1 1 auto;
+    min-width: min-content;
     padding: 3px 2px;
     font-size: 11px;
   }
@@ -393,6 +397,7 @@
     header {
       justify-content: flex-start;
       gap: 4px;
+      padding-block: 2px;
     }
     header > button span,
     header strong {
@@ -412,6 +417,17 @@
     nav {
       padding: 0;
       border: 0;
+    }
+    nav button {
+      /* Keep two translated lines and leave room for the timing policy
+         and Apply row in a short dock with enlarged interface text. */
+      flex-basis: 0;
+      line-height: 1.15;
+      min-height: 24px;
+      padding-block: 1px;
+    }
+    nav button:first-child {
+      flex-grow: 2;
     }
     .policy-button {
       margin-inline-start: 0;

@@ -529,6 +529,16 @@
     "macShortcut": null,
     "order": 14
   },
+  "timingGroups": {
+    "label": "Timing groups…",
+    "group": "Timing",
+    "native": true,
+    "shortcut": "",
+    "aliases": ["intentional overlap", "lock timing"],
+    "alternateShortcuts": [],
+    "macShortcut": null,
+    "order": 39
+  },
   "fixAllTiming": {
     "label": "Fix All Timing…",
     "group": "Review",
@@ -590,7 +600,7 @@
     "order": 44
   },
   "problems": {
-    "label": "Issues",
+    "label": "Issues & Fixes",
     "group": "Review",
     "native": true,
     "shortcut": "CmdOrCtrl+1",

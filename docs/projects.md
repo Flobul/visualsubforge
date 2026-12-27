@@ -5,12 +5,19 @@ with workspace settings. The extension is case-insensitive. Saving an attached p
 project and its files together when moving a folder between machines. References
 inside the project folder use relative paths with forward slashes.
 
+## Cues and Review widths
+
+Each standard layout remembers the Cues and Review divider on your computer,
+even when the project remembers the rest of the layout. Double-click the divider
+or press Home while it has focus to reset the width. In a custom layout, the
+divider belongs to its row and travels with a saved project layout.
+
 ## Timing groups
 
 Projects with [cue roles and timing groups](subtitle-quality.md#timing-groups)
 use at least version 7. Save the project after editing the subtitle file so the
 assignments match its latest saved bytes. If another program changes the
-file, VSF leaves the saved assignments aside. In **Issues → Timing groups**,
+file, VSF leaves the saved assignments aside. In **Timing → Timing groups**,
 check the current cues and confirm the new assignments before replacing
 the old ones. Reopen the original matching pair of files to retain the old
 assignments.

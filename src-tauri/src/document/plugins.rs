@@ -1,5 +1,6 @@
 //! One plugin job/no queue. Worker and acceptance IO never retain or lock Store.
 use super::*;
+pub(crate) mod automatic;
 use crate::{
     plugin_review as view,
     quality_check::Key,
@@ -222,6 +223,28 @@ fn request(
     input: &view::Input,
     scenes: &Scenes,
 ) -> Result<engine::Request> {
+    let document = store
+        .loaded
+        .as_ref()
+        .ok_or("Open subtitles first")?
+        .editor
+        .document();
+    request_for(
+        document,
+        &store.quality.context().profile,
+        key,
+        input,
+        scenes,
+    )
+}
+
+fn request_for(
+    document: &subtitle_core::Document,
+    profile: &vsf_application::quality::Profile,
+    key: Key,
+    input: &view::Input,
+    scenes: &Scenes,
+) -> Result<engine::Request> {
     if input.settings.len() > 64
         || input
             .settings
@@ -230,7 +253,6 @@ fn request(
     {
         return Err("Plugin settings exceed their supported bounds".into());
     }
-    let profile = store.quality.context().profile;
     let cps = input
         .cps_target
         .map(|v| v.get())
@@ -253,12 +275,6 @@ fn request(
         stop_offset_ms: u64::from(profile.timing.scene_after_ms),
         filter_offset_ms: u64::from(input.scene_filter_offset_ms),
     });
-    let document = store
-        .loaded
-        .as_ref()
-        .ok_or("Open subtitles first")?
-        .editor
-        .document();
     Ok(engine::Request {
         key: engine::Key {
             generation: key.generation.get(),
@@ -296,7 +312,50 @@ fn request(
             .collect::<Result<_>>()?,
     })
 }
+// The foreground plugin slot and issue planner have different lifetimes,
+// but share the desktop's one-helper limit. Workers alone wait here, never
+// while holding the document, media, scene or preferences locks.
+fn reserve_helper(
+    cancel: &AtomicBool,
+    remaining: Duration,
+) -> std::result::Result<std::sync::MutexGuard<'static, ()>, vsf_plugin_host::Failure> {
+    static SLOT: Mutex<()> = Mutex::new(());
+    let deadline = std::time::Instant::now() + remaining;
+    loop {
+        if cancel.load(Ordering::Acquire) {
+            return Err(vsf_plugin_host::Failure::Cancelled);
+        }
+        let now = std::time::Instant::now();
+        if now >= deadline {
+            return Err(vsf_plugin_host::Failure::Timeout);
+        }
+        match SLOT.try_lock() {
+            Ok(guard) => return Ok(guard),
+            // No state is protected by this lock, only helper admission.
+            Err(std::sync::TryLockError::Poisoned(guard)) => return Ok(guard.into_inner()),
+            Err(std::sync::TryLockError::WouldBlock) => {
+                std::thread::sleep((deadline - now).min(Duration::from_millis(5)))
+            }
+        }
+    }
+}
+
 fn execute(
+    execution: engine::Execution,
+    cancel: &AtomicBool,
+    remaining: Duration,
+) -> ExecutionResult {
+    let start = std::time::Instant::now();
+    let _guard = reserve_helper(cancel, remaining)?;
+    execute_admitted(
+        execution,
+        cancel,
+        remaining
+            .checked_sub(start.elapsed())
+            .ok_or(vsf_plugin_host::Failure::Timeout)?,
+    )
+}
+fn execute_admitted(
     execution: engine::Execution,
     cancel: &AtomicBool,
     remaining: Duration,

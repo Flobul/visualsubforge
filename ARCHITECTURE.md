@@ -776,6 +776,54 @@ Conversion and legacy-project publication instead write separate files. Their
 success does not adopt a document or alter its undo history. A successful write
 can outlive a cancellation request, so these flows retain an authoritative receipt.
 
+### Apply a mixed selection in Issues & Fixes
+
+1. [IssueReview](src/lib/quality/issue-review.svelte.ts) supplies the accepted
+   revision, media and settings context, timing families and cue scope.
+   [IssuePlan](src/lib/quality/issue-plan.svelte.ts) debounces requests and
+   withdraws obsolete job IDs. Navigation, filter changes within a scope and
+   typing in a draft do not change the accepted document.
+2. The [document owner](src-tauri/src/document/issue_review.rs) reserves one
+   cancellable review. A separate worker gate serializes planning and subset
+   checks so a background scan cannot take over a manual timing review.
+   The worker releases the document lock before checker IO and evaluation.
+   The [shared planner](crates/vsf-application/src/quality/timing_fix/issue_plan.rs)
+   indexes findings and edits on the original cues. It reuses the timing
+   planner's claims, dependencies and geometry, the text engine's guarded
+   source replacements and reflow, and validated checker groups. Identical
+   changes share an identity. Incompatible writes stay out of the selection.
+3. The client receives findings, proposals and manual details in chunks of
+   500. It publishes a complete index only after the last chunk. Presentation
+   filters and exclusions operate on this index before the UI paginates.
+   A proposal spanning multiple findings requires every finding in scope.
+   Negative choices follow cue IDs and changed fields within the document
+   generation. Rejected timing fixes also record the cue and rule (or the
+   cue pair for gaps and overlaps) in case the next plan moves the other
+   endpoint. No subtitle text is retained for these choices.
+   Explicit approval of a decision belongs only to the current plan. A native
+   fix and an overlapping checker group can be offered as alternatives.
+   Checking one deselects its rivals across scopes for that revision only.
+   After an edit, only explicit rejections carry forward, so applying a
+   checker can make reflows eligible on the corrected text.
+   Rust rejects selecting both and still
+   validates either choice against the complete proposed document.
+   Checkboxes and the optional preview have no editor side effects.
+4. **Apply All** submits only the review ID and exact checked proposal IDs.
+   Rust reconstructs the candidate, checks all cues including unchanged
+   neighbours and validates timing claims with the new text. The desktop
+   runs approved checks on the exact candidate, including previously clean
+   rules, without invoking their fixers again. This catches opposing rules
+   and cross-checker dependencies after exclusions. A failed checker during
+   preparation is reported separately and its corrections are withheld.
+   The desktop verifies plugin approvals and package identity before acquiring media,
+   scene and document guards. It checks the job, revision, quality epoch,
+   timing policy, reported draft and original document again. The frontend
+   blocks drafts even when draft metrics are disabled.
+5. One `Edit::UpdateBatch` goes through normal format validation and history.
+   DocumentSession adopts the accepted snapshot, or reads the document back
+   after a lost reply without retrying the write. Undo and Redo each change
+   the revision and cause a fresh read-only check.
+
 ## Work scheduling and resource lifetime
 
 Blocking IO, analysis and helper execution run off the UI thread. Tauri handlers
@@ -867,7 +915,7 @@ obtain the still-live owner and revalidate context before committing. Other work
 own captured inputs/job state, not an independent accepted document.
 
 The desktop keeps a window-local `PluginList`. Manifest choices stay in that
-window. Imported VSS entries, fingerprints, order and overrides live in a
+window unless the user enables automatic checks. Imported VSS entries, fingerprints, order and overrides live in a
 separate private app configuration file. A cross-process lease and baseline
 comparison prevent an older window from overwriting newer choices. Folder
 inspection uses bounded package capture and static hints. No JavaScript runs
@@ -884,7 +932,27 @@ before execution. For a completed live result from an imported pack, Rust
 rechecks saved trust and settings after releasing the media, scene and
 document locks. Pending polls skip that read. Acceptance verifies both the
 files and saved trust again.
-Projects never supply plugin choices. A user-started `PluginBatch` reads bounded pages of findings
+Projects never supply plugin choices.
+
+**Automatic checkers.** `PluginList` publishes a new planning key after saving
+explicit grants in `automatic-plugins-v1.json`. The separate private file keeps
+older readers of the strict VSS preferences schema compatible. Imported grants
+also require matching saved VSS enablement, trust and settings. In the Issues
+& Fixes worker, `document/plugins/automatic.rs` loads the exact fingerprint
+before every invocation. The source filter follows a digest of the fixed-length
+fingerprint and installation path across reorderings. Only the display label
+uses the checker's position. The digest grants no permissions.
+The worker uses the ordinary bounded helper, request builder
+and proposal validator, without a cursor or selection. Manual, live and
+automatic requests share a cancellable admission gate for one desktop helper.
+Automatic checks have a ten-second aggregate budget and each helper retains
+its one-second cap. General packages and actions are excluded. A read-only pass over proposed edits detects opposing
+rules, including a checker with no findings on the original cues. The shared
+planner receives each validated group intact. Apply rechecks the packages
+and holds preference leases while the accepted document owner verifies the
+review and commits the single transaction.
+
+A user-started `PluginBatch` reads bounded pages of findings
 before starting the next checker. The Rust owner admits a continuation only
 when the previous check finished on the same document, profile, scene key,
 scope, selection and cursor. Fix previews remain separate single jobs.

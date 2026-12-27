@@ -22,6 +22,7 @@ import {
   resyncAccept,
   timingFixAccept,
   cueFixesAccept,
+  issueAccept,
   batchTimingAccept,
   textAccept,
   styleAccept,
@@ -60,6 +61,7 @@ const client = {
   resyncAccept,
   timingFixAccept,
   cueFixesAccept,
+  issueAccept,
   batchTimingAccept,
   textAccept,
   styleAccept,
@@ -75,6 +77,7 @@ type Client = Omit<
   | 'textAccept'
   | 'timingFixAccept'
   | 'cueFixesAccept'
+  | 'issueAccept'
   | 'batchTimingAccept'
   | 'translationAction'
 > &
@@ -87,6 +90,7 @@ type Client = Omit<
       | 'textAccept'
       | 'timingFixAccept'
       | 'cueFixesAccept'
+      | 'issueAccept'
       | 'batchTimingAccept'
       | 'translationAction'
     >
@@ -203,8 +207,8 @@ export class DocumentSession {
     this.selection = this.multi.primary;
     this.revert();
   }
-  inspectCue(id: number) {
-    if (this.multi.ids.size <= 1) {
+  inspectCue(id: number, preserveSelection = false) {
+    if (!preserveSelection && this.multi.ids.size <= 1) {
       this.select(id);
       return;
     }
@@ -490,6 +494,34 @@ export class DocumentSession {
       (this.client.timingFixAccept ?? timingFixAccept)(id),
     );
   }
+  async acceptIssues(id: number, ids: string[], expected: DocumentSnapshot) {
+    if (
+      this.accepted !== expected ||
+      this.dirty ||
+      !this.stateConfirmed ||
+      !ids.length
+    )
+      throw new Error(interfaceText().t('issues:fixesChanged'));
+    const selected = this.selection;
+    let sent = false;
+    try {
+      return await this.update(() => {
+        sent = true;
+        return (this.client.issueAccept ?? issueAccept)(id, ids);
+      });
+    } catch (error) {
+      // An IPC rejection can follow a committed edit. Read back, never replay.
+      if (sent && this.alive && this.accepted === expected) {
+        this.stateConfirmed = false;
+        await this.refreshExclusively(expected, selected, false).catch(
+          () => {},
+        );
+        if (!this.stateConfirmed)
+          this.editError = interfaceText().t('editor:confirmFixes');
+      }
+      throw error;
+    }
+  }
   async acceptCueFixes(
     id: number,
     expected: DocumentSnapshot,
@@ -573,7 +605,7 @@ export class DocumentSession {
       ? operationSelection(options.plan, before.cues, next.cues)
       : options.preferred;
     const preserveList =
-      this.multi.ids.size > 1 &&
+      this.multi.ids.size > 0 &&
       preferred === undefined &&
       this.selection !== this.multi.primary;
     this.selection =

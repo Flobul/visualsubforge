@@ -68,15 +68,36 @@ VSF stores imported choices, order and settings locally. Untick an imported
 entry to disable it. Choose **Refresh** after changing scripts or **Relocate…**
 after moving the folder. Review the entire folder again, including shared
 dependencies. **Forget folder** removes its choices without deleting files.
-Use **Reload saved choices** to pick up another window's changes. Manifest
-packages remain local to the current window.
+Use **Reload saved choices** to pick up another window's changes. A manifest stays local to the window unless you opt into automatic checks.
+
+### Check automatically in Issues & Fixes
+
+Select a trusted checker. For a manifest, first use **Run checker** to review its version. Under **Run options** choose how it participates.
+
+1. **Check automatically in Issues & Fixes** lets this exact package read every cue when you open or edit a document. Its path and preferences are saved locally for future sessions.
+2. **Suggest corrections** lets its fixer prepare changes. Each checker sees the accepted subtitles. No selection, playhead, general actions or gestures are supplied.
+3. **Include eligible corrections in Apply All** preselects the proposal. You still decide when to apply it. A single Undo restores the whole batch.
+
+Check **Source** to isolate one checker. A fix can span several cues or pages. Its changes stay together, including changes to neighbours. A selection must cover all affected cues. If the fixer needs a playhead or changes protected markup, use **Preview plugin fixes** in this dialog to review it separately. A failed checker leaves other results available. Use **Check again** after correcting the problem.
+
+If a checker changes the same text as a built-in fix, expand the alternatives.
+For example, choose between reflowing a long line and replacing quotation
+marks across several cues. Selecting one unchecks the competing fixes.
+If the checker is excluded from automatic selection, the built-in fix can
+still start checked. Opposing checkers can require manual editing.
+
+VSF checks the selected changes again before applying them. If you exclude a correction that another checker needs, adjust the selection or edit manually. VSF never runs a second round of fixes on the proposed text.
+
+Automatic checks allow one second per helper and ten seconds per checking or validation pass. VSF reports incomplete results if a checker times out or a whole group cannot fit within the combined 50,000-row and 16 MiB limits. Try fewer checkers or review a slow package separately.
+
+Disabling a checker clears its automatic choices. After a package changes, review the files and refresh the imported folder or run a manual check for a manifest. Enable automatic checking again only if you trust the new version.
 
 ### Run several checkers
 
 Choose **Add checker…** to add another trusted VSF or supported `vss-1` package.
 Reopening the dialog retains
 their order, checkboxes and individual preferences and settings. Opening a
-project never adds a package or runs a script. Closing the window clears manual manifest choices.
+project never grants permission to run scripts. Closing the window clears manual manifest choices unless you enabled automatic checking.
 
 Tick the checkers to include and use **Move up** to set their order. Choose
 **Run enabled** to check the same cues in sequence. **Cancel checks** stops
@@ -209,8 +230,8 @@ widths locally for the same script version when browser storage is writable.
 ### Review a single plugin
 
 Select the package name in the list to adjust its settings, **Run checker** or
-**Preview plugin fixes** for that package alone. A combined check never proposes
-or accepts changes.
+**Preview plugin fixes** for that package alone. **Run enabled** collects findings only. To include corrections in
+a batch, use [automatic checking](#check-automatically-in-issues--fixes).
 
 If preview execution times out, your subtitles and Undo history stay intact.
 For a trusted slow fixer, choose **Retry this preview with a 3 s limit**.

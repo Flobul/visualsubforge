@@ -451,11 +451,16 @@ async function run() {
     );
     await chooseCommand(host, 'problems');
     await until(
-      () => !!host.querySelector('[aria-label="Subtitle issues"] .finding'),
+      () =>
+        !!host.querySelector(
+          '[aria-label="Subtitle issues and fixes"] .finding',
+        ),
       'Problems did not appear',
     );
     assert(
-      host.textContent!.includes(`${base.findingsCount} findings`),
+      host
+        .querySelector('.review-dock nav')
+        ?.textContent?.includes(`Issues & Fixes · ${base.findingsCount}`),
       'Finding count missing',
     );
     passed(

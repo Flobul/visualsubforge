@@ -121,6 +121,7 @@
   import ReviewShift from './lib/timing/ReviewShift.svelte';
   import ReviewDock from './lib/workspace/ReviewDock.svelte';
   import type { TimingPreview } from './lib/timing/review-preview';
+  import { IssueReview } from './lib/quality/issue-review.svelte';
   import ProblemsPanel from './lib/quality/ProblemsPanel.svelte';
   import TranslationPanel from './lib/translation/TranslationPanel.svelte';
   import { TranslationSession } from './lib/translation/translation-session.svelte';
@@ -480,6 +481,28 @@
     }),
   );
 
+  const issueReview = disposeWithComponent(
+    new IssueReview(subtitles, quality, () => tableView.filteredScopeIds),
+  );
+  $effect.pre(() => {
+    // A failed write may temporarily clear stateConfirmed while the document
+    // is read back. Keep the rejection visible until Check again.
+    if (issueReview.plan.accepting) return;
+    issueReview.configure(
+      media.status.session,
+      JSON.stringify([
+        preferences.qualityContext,
+        scenes.sceneState.qualityKey,
+        plugins.automaticKey,
+      ]),
+      workspace.ready &&
+        doc.loaded &&
+        !!doc.cues.length &&
+        subtitles.stateConfirmed,
+      preferences.preferences.timingRepair,
+    );
+  });
+
   const timeline = disposeWithComponent(
     new TimelineView({
       status: () => status,
@@ -569,6 +592,7 @@
   const cueMenu = disposeWithComponent(
     new CueMenu(workspace, subtitles, media, timeline, gestures, navigation, {
       clipboard,
+      openGroups: (ids) => workspaceModal.open('timingGroups', ids),
       openShift: (ids) => dialogs.openShift(ids),
       markers,
       snapDistancePx: () => preferences.timingSettings.snapDistancePx,
@@ -620,6 +644,7 @@
       preferences,
       timeline,
       {
+        integratedTiming: (kind) => issueReview.openTiming(kind, false),
         pluginQuality: () =>
           `${preferences.qualityContext}/${scenes.sceneState.qualityKey}`,
         shiftMedia: () => ({
@@ -718,12 +743,19 @@
   const timingContext = () => String(preferences.qualityContext);
   const shiftContext = () =>
     `${timingContext()}/${scenes.sceneState.qualityKey}`;
+  const reviewPreviewIds = () => [
+    ...new Set(
+      [...tableView.visibleCues, ...timeline.waveCues].map((cue) => cue.id),
+    ),
+  ];
   const timingPreview = $derived(
     workspaceModal.identity === 'shift'
       ? shiftPreview
       : view.repairOpen
         ? dockPreview
-        : null,
+        : view.problemsOpen && view.reviewTab === 'issues'
+          ? issueReview.ghosts(reviewPreviewIds())
+          : null,
   );
   const reviewGhosts = $derived(
     timingPreview &&
@@ -738,11 +770,6 @@
       ? timingPreview.ghosts
       : [],
   );
-  const reviewPreviewIds = () => [
-    ...new Set(
-      [...tableView.visibleCues, ...timeline.waveCues].map((cue) => cue.id),
-    ),
-  ];
   review.lineLimit = () => quality.view?.profile.rules.lines.maximumCharacters;
   review.name = () => preferences.preferences.reviewName ?? '';
   review.savedDisplay = () => preferences.preferences.reviewDisplay;
@@ -1454,6 +1481,7 @@
 
   const commands: WorkspaceCommands = new WorkspaceCommands({
     projectAttached: () => !!projects.path,
+    issueReview,
     clipboard,
     review,
     preferences,
@@ -1610,7 +1638,7 @@
   <WorkspaceToolbar
     onchanges={() => view.openReview('changes')}
     issueCount={!quality.stale && quality.view?.phase === 'ready'
-      ? quality.view.findingsCount
+      ? (issueReview.plan.view?.findings.length ?? quality.view.findingsCount)
       : null}
     onissues={() => view.openReview('issues')}
     recoveryAvailable={!startVisible &&
@@ -1787,6 +1815,9 @@
     >
       <div
         class="subtitle-review"
+        style:--review-size={layout.reviewDivider
+          ? `calc(${100 - layout.reviewDivider.value}% - 3px)`
+          : undefined}
         class:with-problems={view.problemsOpen || view.translationOpen}
       >
         <div class="slot slot-cues" style={layout.panelStyle('cues')}>
@@ -1848,10 +1879,17 @@
             {/snippet}
           </CueTable>
         </div>
-        {#if view.problemsOpen}<div
-            class="slot slot-review"
-            style={layout.panelStyle('review')}
-          >
+        {#if view.problemsOpen}
+          {#if layout.reviewDivider}
+            <Splitter
+              pane="review"
+              value={layout.reviewDivider.value}
+              divider={layout.reviewDivider}
+              onchange={(v) => layout.resizeReview(v)}
+              onreset={() => layout.resizeReview()}
+            />
+          {/if}
+          <div class="slot slot-review" style={layout.panelStyle('review')}>
             <ReviewDock
               activity={workspace.activity}
               options={preferences.preferences.timingRepair}
@@ -1862,7 +1900,9 @@
                   });
                 });
               }}
-              issueCount={quality.view?.findingsCount ?? 0}
+              issueCount={issueReview.plan.view?.findings.length ??
+                quality.view?.findingsCount ??
+                0}
               {view}
               {subtitles}
               {tableView}
@@ -1893,7 +1933,15 @@
                 }
               }}
               onclose={() => view.closeProblems()}
-              onnavigate={navigation.requestProblem}
+              onnavigate={(id, inspect) =>
+                navigation.requestProblem(
+                  id,
+                  inspect,
+                  view.reviewTab === 'issues' &&
+                    (view.reviewingFixes
+                      ? view.fixScope
+                      : issueReview.scope) === 'selected',
+                )}
               navigating={() =>
                 navigation.reviewNavigating &&
                 !workspace.confirming &&
@@ -1901,22 +1949,83 @@
             >
               {#snippet issues(navigate)}
                 <ProblemsPanel
-                  ongroups={() => {
+                  ongroups={(id) => {
                     if (doc.cues.length)
-                      void workspaceModal.open('timingGroups');
+                      void workspaceModal.open(
+                        'timingGroups',
+                        id ? [id] : null,
+                      );
                   }}
                   groupConflict={!!doc.groupsConflict}
-                  onfixtiming={() => void dialogs.openTimingReview('all')}
+                  batch={issueReview}
+                  policy={preferences.preferences.timingRepair}
+                  cues={doc.cues}
+                  onfixtiming={() => {
+                    void dialogs.openTimingReview(
+                      issueReview.timing ?? 'all',
+                      false,
+                      true,
+                    );
+                    if (view.reviewingFixes) view.fixScope = issueReview.scope;
+                  }}
+                  onapply={async (ids, origin) => {
+                    if (
+                      !workspace.canAct ||
+                      subtitles.dirty ||
+                      timeline.interacting ||
+                      !subtitles.stateConfirmed
+                    )
+                      return;
+                    const before = subtitles.snapshot;
+                    const current = subtitles.selected;
+                    let moved = false;
+                    const mark = () => {
+                      moved = true;
+                    };
+                    document.addEventListener('pointerdown', mark, true);
+                    document.addEventListener('keydown', mark, true);
+                    try {
+                      await workspace.task(async () => {
+                        if (!(await issueReview.plan.apply(ids, subtitles)))
+                          return;
+                        workspace.notice =
+                          interfaceText().t('findings:applied');
+                        quality.restart();
+                        if (
+                          !moved &&
+                          view.problemsOpen &&
+                          view.reviewTab === 'issues' &&
+                          subtitles.selected === current &&
+                          before.generation === subtitles.snapshot.generation
+                        )
+                          quality.followAfterRepair(
+                            subtitles.snapshot,
+                            origin,
+                            current,
+                          );
+                      });
+                    } finally {
+                      document.removeEventListener('pointerdown', mark, true);
+                      document.removeEventListener('keydown', mark, true);
+                    }
+                  }}
+                  onedit={() => textEditor?.focus()}
                   fixes={cueFixes}
                   blockFix={subtitles.dirty}
                   onfixcue={() => fixCurrentCue('issues')}
                   onreviewcue={(rule, id) => {
-                    if (id === subtitles.selected) reviewCueIssue(rule);
+                    if (id === subtitles.selected) {
+                      const family = timingFamily(rule);
+                      if (family)
+                        void dialogs.openTimingReview(family, true, true);
+                    }
                   }}
                   session={quality}
                   selected={subtitles.selected}
                   documentLoaded={doc.loaded}
-                  disabled={workspace.busy || workspace.confirming}
+                  disabled={workspace.busy ||
+                    workspace.confirming ||
+                    timeline.interacting}
                   onnavigate={navigate}
                   onlanguage={(operation) => void dialogs.openText(operation)}
                 />
@@ -2110,7 +2219,8 @@
   {#if workspaceModal.identity === 'timingGroups' && doc.cues.length}
     <TimingGroups
       {doc}
-      selected={subtitles.selected}
+      selected={workspaceModal.groupIds?.[0] ?? subtitles.selected}
+      groupIds={workspaceModal.groupIds}
       playhead={status.loaded && status.positionSeconds !== null
         ? Math.floor(status.positionSeconds * 1000)
         : null}
@@ -2494,7 +2604,11 @@
       min-width: 0;
       width: 100%;
     }
+    .workspace:not(.custom) .subtitle-review :global([data-splitter='review']) {
+      display: none;
+    }
     .subtitle-review {
+      --review-stacked: 264px;
       flex-direction: column;
     }
   }
@@ -2527,7 +2641,7 @@
   .custom .subtitle-review {
     display: contents;
   }
-  .custom :global(.splitter) {
+  .custom :global(.splitter:not([data-splitter='review'])) {
     display: none;
   }
   .custom .slot {

@@ -96,6 +96,14 @@
         ? previewChoices
         : undefined),
   );
+  // A General manifest remains ineligible for automatic checks while its
+  // review is replaced. Use the picker's lifetime to keep Run controls still.
+  const showAutomatic = $derived(
+    session.path &&
+      !list.automaticError &&
+      list.current.trust?.entry !== 'general/general_plugin.js' &&
+      !choicesForPicker,
+  );
   let dialog: HTMLDialogElement;
   let headerHeight = $state(0);
   let folder = $state<Awaited<ReturnType<typeof pluginInspect>> | null>(null);
@@ -247,6 +255,11 @@
       {list.storageError.message}
     </p>
   {/if}
+  {#if list.automaticError}
+    <p role="alert" title={list.automaticError.detail || undefined}>
+      {list.automaticError.message}
+    </p>
+  {/if}
   {#if preview}
     <p class="note source" title={preview.action.plugin.path}>
       {preview.action.source} · {preview.action.plugin.path}
@@ -388,7 +401,7 @@
         >{session.path || t('pickManifest')}</span
       >
     </div>
-    {#if root || list.storageError}
+    {#if root || list.storageError || list.automatic || list.automaticError}
       <div class="actions">
         {#if root}
           <button
@@ -533,6 +546,45 @@
       {/if}
       <fieldset disabled={!session.canStart}>
         <legend>{t('runOptions')}</legend>
+        {#if showAutomatic}
+          <div class="automatic">
+            <label
+              ><input
+                type="checkbox"
+                disabled={!list.automatic && !list.canApprove}
+                checked={!!list.automatic}
+                onchange={(event) =>
+                  list.setAutomatic(event.currentTarget.checked)}
+              />{t('automatic')}</label
+            >
+            {#if list.automatic}
+              <label
+                ><input
+                  type="checkbox"
+                  checked={list.automatic.suggest}
+                  onchange={(event) =>
+                    list.setSuggestion(event.currentTarget.checked)}
+                />{t('suggest')}</label
+              >
+              <label
+                ><input
+                  type="checkbox"
+                  disabled={!list.automatic.suggest}
+                  checked={list.automatic.include}
+                  onchange={(event) =>
+                    list.setSuggestion(true, event.currentTarget.checked)}
+                />{t('include')}</label
+              >
+            {/if}
+            <p class="note">
+              {t(
+                !list.canApprove && list.current.enabled
+                  ? 'checkFirst'
+                  : 'automaticHint',
+              )}
+            </p>
+          </div>
+        {/if}
         {#if root}
           <p class="note">{list.current.description} {t('estimates')}</p>
         {/if}
@@ -1417,6 +1469,18 @@
     display: grid;
     min-width: 0;
     margin: 0;
+  }
+  .automatic {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 6px;
+    overflow-wrap: anywhere;
+  }
+  .automatic label {
+    display: flex;
+    margin: 4px 0;
+  }
+  .automatic input {
+    flex-shrink: 0;
   }
   .scope label:last-child {
     display: flex;

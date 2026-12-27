@@ -1,6 +1,8 @@
 import { interfaceText } from '../i18n/interface.svelte';
 import {
   arrangementGeometry,
+  reviewSplit,
+  reviewPair,
   minimum,
   refusal,
   presetArrangement,
@@ -22,6 +24,7 @@ import type { WorkspacePreferences } from '../settings/workspace-preferences.sve
 import type { DocumentSession } from '../document/document-session.svelte';
 
 type Layout = Preferences['layout'];
+const presets = Object.keys(layoutPresets) as LayoutPreset[];
 interface Effects extends HideVideoEffects {
   preset: (preset: LayoutPreset) => void;
   error: (error: unknown) => void;
@@ -66,7 +69,12 @@ export class WorkspaceLayout {
     return this.project;
   }
   get projectSnapshot(): Layout | null {
-    return this.project ? structuredClone($state.snapshot(this.current)) : null;
+    if (!this.project) return null;
+    // Older project readers reject unknown PaneSizes fields. The preset
+    // divider is personal. Custom rows already have a portable split field.
+    const layout = structuredClone($state.snapshot(this.current));
+    for (const preset of presets) delete layout[preset].cuesPct;
+    return layout;
   }
   get arrangement(): Arrangement {
     const visible = this.effects.visiblePanels?.() ?? {
@@ -80,6 +88,8 @@ export class WorkspaceLayout {
       visible.review,
       visible.translation,
     );
+    const row = value.rows.find(reviewPair);
+    if (row) row.split = this.cuesPct;
     // Weights distribute space above panel minima, not total row heights.
     // Capture the actual preset geometry, including inherited preview sizes.
     const heights = this.panes.rows.map((row) => row.pixels);
@@ -122,9 +132,9 @@ export class WorkspaceLayout {
         : 'display:none;';
     const value = this.custom.rows[row]!;
     const column = value.panels.indexOf(panel);
-    const start = column === 0 ? 1 : value.split + 1;
-    const end =
-      value.panels.length === 1 || column === 1 ? 101 : value.split + 1;
+    const split = reviewPair(value) ? this.reviewDivider!.value : value.split;
+    const start = column === 0 ? 1 : split + 1;
+    const end = value.panels.length === 1 || column === 1 ? 101 : split + 1;
     return `grid-area:${row * 2 + 1}/${start}/${row * 2 + 2}/${end};${value.panels.length === 2 ? (column === 0 ? 'margin-right:3px;' : 'margin-left:3px;') : ''}`;
   }
   async arrange(value: Arrangement) {
@@ -150,9 +160,13 @@ export class WorkspaceLayout {
     await this.change(() => {
       check();
       this.project = !!value;
-      this.current = structuredClone(
+      const restored = structuredClone(
         value ? $state.snapshot(value) : this.userLayout,
       );
+      if (value)
+        for (const preset of presets)
+          restored[preset].cuesPct = this.userLayout[preset].cuesPct ?? null;
+      this.current = restored;
       this.publishVisibility();
     }, false);
   }
@@ -181,7 +195,7 @@ export class WorkspaceLayout {
         );
         if (cueRow) {
           cueRow.panels.push(panel);
-          cueRow.split = 58;
+          if (panel !== 'review') cueRow.split = 58;
         } else next.rows.push({ panels: [panel], split: 50, weight: 20 });
       }
     }
@@ -265,7 +279,58 @@ export class WorkspaceLayout {
         ...structuredClone(this.description.defaults),
         columns: this.current[this.preset].columns,
       };
+      if (this.project && this.userLayout[this.preset].cuesPct != null)
+        this.savePresetSplit();
     }).catch(() => {});
+  }
+  get cuesPct() {
+    return this.current[this.preset].cuesPct ?? 58;
+  }
+  get reviewDivider() {
+    const index = this.custom?.rows.findIndex(reviewPair) ?? -1;
+    if (this.custom && index === -1) return null;
+    const row = this.custom?.rows[index];
+    const reversed = row?.panels[0] === 'review';
+    const width = Math.max(
+      this.space.width,
+      this.custom ? this.geometry.width : 0,
+    );
+    const split = reviewSplit(width, row?.split ?? this.cuesPct, reversed);
+    return {
+      ...split,
+      reversed,
+      width,
+      placement: row
+        ? `grid-row:${index * 2 + 1};grid-column:${split.value + 1};margin-left:-3px;width:6px;`
+        : '',
+    };
+  }
+  resizeReview(value?: number) {
+    if (!this.alive || this.changing) return;
+    const divider = this.reviewDivider;
+    if (!divider) return;
+    const pct =
+      value == null
+        ? divider.reversed
+          ? 42
+          : 58
+        : reviewSplit(divider.width, value, divider.reversed).value;
+    // This divider never moves video or changes row heights.
+    const row = this.custom?.rows.find(reviewPair);
+    if (row) {
+      row.split = pct;
+      this.scheduleSave();
+    } else {
+      this.current[this.preset].cuesPct = pct === 58 ? null : pct;
+      this.savePresetSplit();
+    }
+  }
+  private savePresetSplit() {
+    // A project can override the active layout, columns and row heights.
+    // Never copy those into personal preferences when saving this divider.
+    const preset = this.preset;
+    this.userLayout[preset].cuesPct = this.current[preset].cuesPct ?? null;
+    this.queuePersonalSave();
   }
   resizeWaveform(value: number) {
     void this.change(() => {
@@ -357,6 +422,9 @@ export class WorkspaceLayout {
   private scheduleSave() {
     if (this.project) return;
     this.userLayout = structuredClone($state.snapshot(this.current));
+    this.queuePersonalSave();
+  }
+  private queuePersonalSave() {
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = setTimeout(() => {
       this.timer = null;

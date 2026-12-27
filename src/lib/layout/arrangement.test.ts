@@ -5,6 +5,7 @@ import {
   movePanel,
   presetArrangement,
   refusal,
+  reviewSplit,
 } from './arrangement.ts';
 const space = { width: 1084, height: 620, editor: 210, transport: 38 };
 const base = () => presetArrangement('timing', 65, false, false);
@@ -81,4 +82,25 @@ test('insertion and refusal preserve panel minima at small and large sizes', () 
       ),
     /at least one/,
   );
+});
+
+test('cue/review columns clamp at both minima without changing saved proportions', () => {
+  const layout = presetArrangement('review', 65, true, false);
+  const row = layout.rows[2]!;
+  row.panels = ['review', 'cues'];
+  row.split = 35;
+  const hidden = movePanel(layout, { panel: 'review', kind: 'hide' });
+  assert.equal(hidden.rows[2]!.split, 65);
+  row.panels = ['cues', 'review'];
+  row.split = 80;
+  assert.equal(refusal(layout, space), null);
+  for (const reversed of [false, true]) {
+    for (const width of [700, 784, 1084, 2500]) {
+      const { min, max, value } = reviewSplit(width, row.split, reversed);
+      assert.ok((width * min) / 100 - 3 >= (reversed ? 320 : 350));
+      assert.ok((width * (100 - max)) / 100 - 3 >= (reversed ? 350 : 320));
+      assert.equal(value, max);
+    }
+    assert.equal(reviewSplit(2500, row.split, reversed).value, 80);
+  }
 });

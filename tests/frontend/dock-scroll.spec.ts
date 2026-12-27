@@ -44,7 +44,10 @@ for (const minimum of [false, true]) {
       await findings.evaluate((el) => (el.scrollTop = el.scrollHeight));
       expect(await findings.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
       await inside(dock.getByLabel('Review tools'), dock);
+      const toggle = dock.locator('.filters-toggle');
+      if (await toggle.count()) await toggle.click();
       await inside(dock.getByLabel('Issue rule'), dock);
+      if (await toggle.count()) await toggle.click();
       await inside(count, dock);
       await inside(partial, dock);
       await expect(partial).toHaveAttribute(
@@ -64,9 +67,11 @@ for (const minimum of [false, true]) {
       await host.evaluate((el) => el.removeAttribute('data-read-state'));
       await expectStableUnderPointer(
         page,
-        dock.getByRole('button', { name: /^Issues \d/ }),
+        dock.getByRole('button', { name: /^Issues & Fixes · \d/ }),
         async () => {
+          if (await toggle.count()) await toggle.click();
           await dock.getByLabel('Issue rule').selectOption('gap');
+          if (await toggle.count()) await toggle.click();
         },
         async () => {
           await expect(page.locator('#test')).toHaveAttribute(
