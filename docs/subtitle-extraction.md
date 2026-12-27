@@ -48,7 +48,15 @@ separate desktop observation; headless tests do not establish those properties.
 
 ## Desktop workflow
 
-Choose **File → Open Subtitles from Video…**, or search the command palette for
+In beta 2, choose **File → Extract Subtitles from Current Video…** or search
+the command palette for “current video”. You can reopen the chooser after
+dismissing the offer, cancelling or opening another subtitle document.
+The command is available once VSF detects tracks, including unsupported
+tracks. It is disabled without a video, while checking for tracks or when
+the video has none. If the check fails, use the same command to retry
+without reopening the video.
+
+To pick another video, choose **File → Open Subtitles from Video…**, or search the command palette for
 extract, embedded, mkv or track. The chooser lists every subtitle stream and
 preselects a usable default. Save/Discard/Cancel protection runs before extraction.
 Use **Cancel** or Escape while reading or extracting a track. Once **Opening
@@ -78,7 +86,8 @@ editor subtitles appear in the preview.
 
 In an ASS/SSA document, **Manage fonts… → Embed Fonts from Video…** lists
 font attachments from the extraction source, or from the current video. Use
-**Choose another video…** to select a different source. Choose one font, preview its validated
+**Choose another video…** to select a different source. You can close the dialog while VSF reads the video.
+Choose one font, preview its validated
 metadata, then accept it as one Undo step. Repeat for additional fonts. The
 existing 4 MiB single-font, 8 MiB aggregate and 32-font limits apply. Unsupported
 or malformed fonts are rejected by the same TTF/OTF checks as file imports.

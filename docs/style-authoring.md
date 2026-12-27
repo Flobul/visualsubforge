@@ -131,6 +131,7 @@ each variant's numbered set. Colors accept bounded 32-bit hex or signed/unsigned
 decimal. Existing unsupported fields are retained read-only. These are authoring
 limits, not a claim that every other imported value is invalid ASS/SSA.
 
+The editor identifies a malformed Comment event by its source line, including when its separator is missing.
 Malformed Comment events and incomplete, nested, transformed, padded, spaced,
 parenthesized or oversized reset syntax block renaming with an actionable error.
 Definition edits that do not rename retain such text and report its reference
@@ -289,8 +290,8 @@ support single sfnt TTF/OTF fonts, bounded to 32 fonts, 4 MiB per decoded font a
 Font collections and opaque/malformed/graphic attachments remain preserved and
 read-only. Font bytes will be read on the existing review worker, with no system
 font installation, filesystem extraction or decoded font data sent to the UI.
-Manage Fonts warns before acceptance if the proposed encoded header needs the
-installed-font fallback. You can still accept, save and undo the change.
+Manage Fonts checks the complete preview track and warns before acceptance if the
+preview needs installed fonts or still exceeds its transport limit. You can still accept, save and undo the change.
 
 Pure format code will own record boundaries/encoding, while application code
 checks sfnt table-directory structure and prepares a reviewable source-property

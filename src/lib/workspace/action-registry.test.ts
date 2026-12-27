@@ -254,9 +254,21 @@ test('Save works for video alone and destination changes remain explicit', () =>
   assert.deepEqual(
     actions
       .filter((action) => action.group === 'File')
-      .slice(5, 10)
+      .slice(0, 11)
       .map((action) => action.id),
-    ['save', 'saveProject', 'saveProjectAs', 'saveAs', 'convertSubtitles'],
+    [
+      'openSubtitles',
+      'openMedia',
+      'extractCurrentVideo',
+      'extractSubtitles',
+      'openProject',
+      'importLegacyProject',
+      'save',
+      'saveProject',
+      'saveProjectAs',
+      'saveAs',
+      'convertSubtitles',
+    ],
   );
   assert.equal(actionDescription('save').shortcut, 'CmdOrCtrl+S');
   assert.equal(actionDescription('save').label, 'Save');
@@ -291,4 +303,34 @@ test('Rich commands distinguish basic, ASS, SSA and WebVTT editing', () => {
     assert.ok(unavailable(id, { ...srt, styled: true }));
     assert.equal(unavailable(id, { ...srt, styled: true, ass: true }), null);
   }
+});
+
+test('current video extraction distinguishes pending and empty lists and keeps the separate file chooser available', () => {
+  assert.equal(unavailable('extractSubtitles', empty), null);
+  assert.equal(unavailable('extractCurrentVideo', empty), 'Open media first');
+  assert.equal(
+    unavailable('extractCurrentVideo', {
+      ...empty,
+      media: true,
+      currentVideoTracks: 'checking',
+    }),
+    'Checking subtitle tracks…',
+  );
+  assert.equal(
+    unavailable('extractCurrentVideo', {
+      ...empty,
+      media: true,
+      currentVideoTracks: 'empty',
+    }),
+    'No subtitle tracks detected',
+  );
+  assert.equal(
+    unavailable('extractCurrentVideo', {
+      ...empty,
+      media: true,
+      document: true,
+      currentVideoTracks: 'enabled',
+    }),
+    null,
+  );
 });
