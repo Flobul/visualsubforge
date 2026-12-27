@@ -696,11 +696,21 @@ uses this revision's Rust and Svelte code, the 0.3.1 x86-64 Linux package's
 checksum-pinned private playback libraries and a dedicated Xvfb display with
 software GL. The runtime recorder checks the loaded library in the editor
 process. Ubuntu 24.04's libmpv development package supplies the headers.
-The workflow selects the private library only for this test executable.
+The workflow also loads that library into a plain libmpv control with
+software decoding and null video output. It runs twice with the editor's
+one-second high-resolution seek preroll and twice with zero preroll on the
+generated keyframe at 13 seconds. Only the control varies that option.
+Five more controls keep the one-second preroll and use the libmpv OpenGL
+render API on a GtkGLArea without WebKit or editor commands. Compare
+the 640 × 360 source size with the editor's 478 × 221 letterboxed surface
+at this display size. Confirm actual surface dimensions in the editor log.
+Each runs twice, in reverse order on the second pass. They use the same
+advanced-control update and nonblocking draw options as the Linux surface.
+Two fresh editor launches exercise the unchanged Lyrics command.
 As in the Linux package check, a separate silent client keeps the virtual
 sink running. The latency logs must show five consecutive observations with
 actual and configured latency at or below 100 ms before the editor starts.
-Only the editor stream is captured. The monitor requests 4 ms blocks for the
+Each monitor captures only the test process by PID. The monitor requests 4 ms blocks for the
 15 ms attacks. This excludes cold sink startup.
 
 To generate the same controls locally, install FFmpeg with libx264, libass
@@ -723,6 +733,25 @@ omit native video. Use the private CI display for automated desktop capture.
 
 Inspect the `station-linux-<commit>-<attempt>` artifact within 14 days.
 
+- `default-*` and `keyframe-*` include raw float stereo PCM, monitor metadata,
+  peak spacings and attack/decay summaries. The first seek starts the run.
+  Later pairs of 20 (seek) and 21 (playback restart) in the events file
+  measure client observation times in monotonic seconds. Compare both launches
+  with each other, the source and the editor. A delay in the null-video control
+  can occur without GTK rendering. Server arrival and client events cannot
+  measure audible latency. Preserve all traces if the host stalls.
+- `immediate-*` renders at the first GTK idle after notification, without
+  waiting for a paint. `queued-*` waits for GTK paint like the editor.
+  `queued-skip-*` waits for the same paint but tells mpv to skip drawing.
+  The `immediate-scaled-*` and `queued-scaled-*` runs repeat the two draw
+  paths at the letterboxed size. The frame CSV records the first pending
+  update, render call start and
+  return (monotonic microseconds), then libmpv's next-frame flags. The
+  summary file gives the monotonic event origin and the draws around each
+  seek. Compare the seek-to-restart interval with the wait before the
+  render call and time inside the call, including draws already pending
+  when the client observed the seek. These host intervals
+  cannot measure GPU completion or display time.
 - `control.json` verifies 960 frames, the 15 audio pulses, mask, motion,
   single-word color and karaoke against FFmpeg/libass. It is an independent
   rendering control. `station/` includes the clip and exported subtitle files.
@@ -734,13 +763,19 @@ Inspect the `station-linux-<commit>-<attempt>` artifact within 14 days.
   requested frames with the current document generation and revision,
   measured seek offsets and observed playback across the 13–15 second loop.
 - `station.frames.json` compares the native video region in X11 captures.
+  For the sign and overlapping dialogue comparisons the Linux driver waits
+  for a fresh submission at the requested time and three consecutive polls
+  at the same render count. This lets the paused redraw finish. The pixel
+  comparison after Cancel and Undo remains exact.
   It checks the word-only change, relative position, unchanged surrounding
   picture after Cancel and Undo, mask, motion, cuts, two white dialogue lines
   at frame 177 and both the white and red portions of the lyrics.
   To replay it install Pillow and NumPy, then run
   `python3 tests/native/station/verify_frames.py <evidence>/station.json`.
 - The station uses the Lyrics dialog’s `startRun` and `stopRun` commands on the
-  actual cue bounds. It does not simulate tapping syllables. On the isolated CI
+  actual cue bounds. The WebView polls the native session and stops after
+  observing both sides of the wrap and the second attack, all in one
+  WebDriver call. No keyboard taps are simulated. On the isolated CI
   display, `watch_picture.py` samples the white square left of the counter.
   `station.flashes.json` records at least four rising edges across a wrap.
   A slow stop may capture more. Every observed pulse and flash must match.

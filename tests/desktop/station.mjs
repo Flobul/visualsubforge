@@ -67,6 +67,63 @@ async function observe(helper, args, name, evidence, until, playback) {
   }
 }
 
+// Serialized into the WebView by WebDriver. As in live-playback.mjs, keep
+// sampling and stopping in the same turn as playback. A driver round trip
+// during a busy software draw can otherwise outlast the entire phrase.
+export async function observeLyricLoop(session, action) {
+  const invoke = (action, target = session) =>
+    window.__TAURI__.core.invoke('media_action', { session: target, action });
+  const samples = [];
+  let late = false;
+  let wrapped = false;
+  await invoke(action);
+  try {
+    const deadline = performance.now() + 12000;
+    while (performance.now() < deadline) {
+      const m = await invoke({ kind: 'status' }, 0);
+      if (m.error !== null || m.session !== session)
+        return { samples, failure: m.error || 'Unexpected media session' };
+      const t = m.positionSeconds;
+      if (!m.seeking && !m.paused && t !== null) {
+        samples.push(t);
+        if (m.loopActive !== true)
+          return { samples, failure: 'Lyric loop inactive during playback' };
+        if (t > 14.5 && t <= 15.05) late = true;
+        if (late && t >= 12.95 && t < 13.5) wrapped = true;
+        // Leave time for stopRun after the second attack at 13.5 s.
+        if (wrapped && t >= 13.8 && t < 15) return { samples };
+      }
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    return { samples, failure: 'Lyric loop did not return to first syllable' };
+  } finally {
+    await invoke({ kind: 'stopRun' });
+  }
+}
+
+// The Linux submission counter advances for both an initial frame and a
+// paused redraw. Wait at the same timestamp until the native surface is
+// quiet. WebKit animation frames alone cannot establish that GTK painted it.
+export function pausedSurface(before, frame) {
+  let last = null;
+  let consecutive = 0;
+  return (media) => {
+    if (
+      !media ||
+      media.renderedFrames <= before ||
+      (media.framePreviewAvailable &&
+        (media.displayedFrameSeconds === null ||
+          Math.round(media.displayedFrameSeconds * 60) !== frame))
+    ) {
+      consecutive = 0;
+      return false;
+    }
+    consecutive = last === media.renderedFrames ? consecutive + 1 : 1;
+    last = media.renderedFrames;
+    return consecutive >= 3;
+  };
+}
+
 export async function stationWorkflow({
   restart,
   root,
@@ -178,18 +235,22 @@ export async function stationWorkflow({
   async function capture(label, frame) {
     const doc = await status();
     const seconds = frame / 60;
+    // Exact image comparisons use the sign and the overlapping dialogue.
+    const settled =
+      process.platform === 'linux' && (frame === 30 || frame === 177)
+        ? pausedSurface((await state()).renderedFrames, frame)
+        : () => true;
     await act({ kind: 'seek', seconds });
     const media = await until(label, async () => {
       const m = await state();
       assert.equal(m.error, null);
       assert.equal(m.subtitlePreviewError, null);
-      return (
+      const ready =
         m.paused &&
         previewAcknowledged(m, session, doc) &&
         m.positionSeconds !== null &&
-        Math.abs(m.positionSeconds - seconds) < 1 / 60 &&
-        m
-      );
+        Math.abs(m.positionSeconds - seconds) < 1 / 60;
+      return settled(ready ? m : null) && ready && m;
     });
     await idle();
     await shot(label);
@@ -340,37 +401,16 @@ export async function stationWorkflow({
   // Match LyricsDialog.playback, including the seek to the first attack.
   const cue = doc.cues[5];
   await monitor(pid, evidence, until, async () => {
-    await act({
+    const result = await browser.execute(observeLyricLoop, session, {
       kind: 'startRun',
       start: cue.startMs / 1000,
       end: cue.endMs / 1000,
       looping: true,
       audition: 'whole',
     });
-    let late = false,
-      wrapped = false;
-    try {
-      await until(
-        'lyric loop returns to first syllable',
-        async () => {
-          const m = await state();
-          assert.equal(m.error, null);
-          assert.equal(m.session, session);
-          if (m.seeking || m.paused || m.positionSeconds === null) return false;
-          const t = m.positionSeconds;
-          report.loop.push(t);
-          if (t > 14.5 && t <= 15.05) late = true;
-          assert.equal(m.loopActive, true);
-          if (late && t >= 12.95 && t < 13.5) wrapped = true;
-          // Leave time for stopRun after the second attack at 13.5 s.
-          return wrapped && t >= 13.8 && t < 15;
-        },
-        12000,
-      );
-    } finally {
-      await act({ kind: 'stopRun' });
-      await save();
-    }
+    report.loop = result.samples;
+    await save();
+    if (result.failure) assert.fail(result.failure);
   });
   await capture('dialogue-after-loop', 177);
   assert.deepEqual((await status()).cues, original.cues);
