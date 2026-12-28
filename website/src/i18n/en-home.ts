@@ -74,7 +74,7 @@ export const home = {
       ],
     },
     {
-      eyebrow: 'Quality · 0.4.0-beta.3 preview',
+      eyebrow: 'Quality',
       id: 'quality',
       title: 'Review issues and apply fixes',
       body: 'Reading speed, duration, line length and gaps are checked as you work, against your team’s profile.',
