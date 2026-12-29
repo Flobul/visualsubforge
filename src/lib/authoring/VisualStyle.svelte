@@ -95,11 +95,11 @@
 </script>
 
 <section aria-label={t('visual')}>
-  <strong
-    >{styleName === null
+  <strong>
+    {styleName === null
       ? t('unassigned')
-      : t('scope', { name: styleName, total: references.total })}</strong
-  >
+      : t('scope', { name: styleName, total: references.total })}
+  </strong>
   {#snippet swatch(onFrame: boolean)}
     <div
       class="sample"
@@ -135,14 +135,17 @@
           'px ' +
           number('shadow', 12) +
           'px ' +
-          (shadow?.rgb ?? '#000000')}>{sample}</span
+          (shadow?.rgb ?? '#000000')}
       >
+        {sample}
+      </span>
     </div>
   {/snippet}
   {@render swatch(false)}
-  <small
-    >{t('approximate')} {t('overrides', { total: references.overrides })}</small
-  >
+  <small>
+    {t('approximate')}
+    {t('overrides', { total: references.overrides })}
+  </small>
   <div class="form">
     <div>
       <FontFamily
@@ -152,8 +155,8 @@
       />
     </div>
     <div>
-      <label
-        >{t('size')}<input
+      <label>
+        {t('size')}<input
           type="number"
           step="any"
           min="0.01"
@@ -161,8 +164,8 @@
           disabled={!enabled('fontsize')}
           value={value('fontsize')}
           oninput={(e) => change('fontsize', e.currentTarget.value)}
-        /></label
-      >
+        />
+      </label>
       <div class="toggles">
         {#each emphasis as name (name)}
           <button
@@ -170,8 +173,9 @@
             disabled={!enabled(name)}
             aria-pressed={toggle(name)}
             onclick={() => change(name, toggle(name) ? '0' : '-1')}
-            >{label(name)}</button
           >
+            {label(name)}
+          </button>
         {/each}
       </div>
     </div>
@@ -179,15 +183,15 @@
       {#each colors as name (name)}
         {@const color = parseColor(value(name))}
         <div class="color">
-          <label
-            >{label(name)}<input
+          <label>
+            {label(name)}<input
               type="color"
               value={color?.rgb ?? '#000000'}
               disabled={!enabled(name) || !color}
               oninput={(e) =>
                 updateColor(name, e.currentTarget.value, color?.opacity ?? 255)}
-            /></label
-          >
+            />
+          </label>
           {#if !ssa}
             <input
               aria-label={t('opacityOf', { name: label(name) })}
@@ -211,8 +215,8 @@
         </div>
       {/each}
       {#if ssa}
-        <label
-          >{t('opacity')}<input
+        <label>
+          {t('opacity')}<input
             type="number"
             min="0"
             max="255"
@@ -229,8 +233,8 @@
                 );
               else e.currentTarget.value = String(alpha);
             }}
-          /></label
-        >
+          />
+        </label>
       {/if}
       <small>{ssa ? t('ssaHelp') : t('opacity')}</small>
     </div>
@@ -243,8 +247,8 @@
       />
       <div>
         {#each numbers as name (name)}
-          <label
-            >{label(name)}
+          <label>
+            {label(name)}
             <input
               type="number"
               step={name.startsWith('margin') ? 1 : 'any'}
@@ -264,9 +268,9 @@
       <summary>{t('examples')}</summary>
       {#each references.samples as cue, i (cue.index)}
         <p>
-          <button aria-pressed={cue === example} onclick={() => (picked = i)}
-            >#{cue.index + 1} · {formatTime(cue.startMs)}</button
-          >
+          <button aria-pressed={cue === example} onclick={() => (picked = i)}>
+            #{cue.index + 1} · {formatTime(cue.startMs)}
+          </button>
           {cue.text}
         </p>
       {/each}

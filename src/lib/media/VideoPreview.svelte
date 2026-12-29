@@ -38,9 +38,9 @@
 
 <section class="video-panel" aria-label={t('preview')}>
   <div class="panelbar">
-    <strong>{t('video')}</strong><span class="filename" title={media.path}
-      >{media.path.split(/[\\/]/).pop()}</span
-    >
+    <strong>{t('video')}</strong><span class="filename" title={media.path}>
+      {media.path.split(/[\\/]/).pop()}
+    </span>
   </div>
   <div
     bind:this={video}
@@ -56,8 +56,10 @@
       <button
         aria-label={t('previous')}
         disabled={disabled || !previousCut}
-        onclick={() => oncut(true)}>◂</button
+        onclick={() => oncut(true)}
       >
+        ◂
+      </button>
       <TimelineStrip
         {cues}
         {cuts}
@@ -76,8 +78,10 @@
       <button
         aria-label={t('next')}
         disabled={disabled || !nextCut}
-        onclick={() => oncut(false)}>▸</button
+        onclick={() => oncut(false)}
       >
+        ▸
+      </button>
     </div>{/if}
 </section>
 

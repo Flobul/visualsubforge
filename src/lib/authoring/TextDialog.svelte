@@ -139,39 +139,49 @@
         <p>{t('draftHelp')}</p>
         <button
           disabled={!session.canStart}
-          onclick={() => void session.applyDraft()}>{t('applyDraft')}</button
+          onclick={() => void session.applyDraft()}
         >
-        <button disabled={!session.canStart} onclick={() => subtitles.revert()}
-          >{t('discardDraft')}</button
-        >
+          {t('applyDraft')}
+        </button>
+        <button disabled={!session.canStart} onclick={() => subtitles.revert()}>
+          {t('discardDraft')}
+        </button>
         <button
           disabled={!session.canClose}
-          onclick={() => onclose(session.operation)}>{t('cancel')}</button
+          onclick={() => onclose(session.operation)}
         >
+          {t('cancel')}
+        </button>
       </section>
     {/if}
     <div class="inputs">
-      <label
-        >{t('operation')}
+      <label>
+        {t('operation')}
         <select
           bind:this={focus}
           bind:value={session.mode}
           disabled={session.pending || session.accepting || language}
         >
           <option value="find">{ui.t('find:label')}</option><option
-            value="replace">{t('replace')}</option
+            value="replace"
           >
+            {t('replace')}
+          </option>
           <option value="joinLines">{t('joinLines')}</option><option
-            value="reflow">{t('reflow')}</option
+            value="reflow"
           >
-          {#if language}<option value="languageSuggestions"
-              >{t('suggestions')}</option
-            ><option value="languageCorrection">{t('correction')}</option>{/if}
-        </select></label
-      >
+            {t('reflow')}
+          </option>
+          {#if language}<option value="languageSuggestions">
+              {t('suggestions')}
+            </option><option value="languageCorrection">
+              {t('correction')}
+            </option>{/if}
+        </select>
+      </label>
       {#if searchable}
-        <label
-          >{ui.t('find:field')}
+        <label>
+          {ui.t('find:field')}
           <input
             autocomplete="off"
             autocorrect="off"
@@ -181,16 +191,16 @@
             bind:this={query}
             bind:value={session.query}
             disabled={session.pending || session.accepting}
-          /></label
-        >
-        <label
-          ><input
+          />
+        </label>
+        <label>
+          <input
             type="checkbox"
             bind:checked={session.caseSensitive}
             disabled={session.pending || session.accepting}
           />
-          {ui.t('find:matchCase')}</label
-        >
+          {ui.t('find:matchCase')}
+        </label>
       {/if}
       {#if language}<p>
           {t('target', {
@@ -199,14 +209,14 @@
           })}
         </p>{/if}
       {#if session.mode === 'replace' || session.mode === 'languageCorrection'}
-        <label
-          >{t('replacement')}
+        <label>
+          {t('replacement')}
           <input
             aria-label={t('replacement')}
             bind:value={session.replacement}
             disabled={session.pending || session.accepting}
-          /></label
-        >
+          />
+        </label>
       {/if}
       <button
         disabled={!session.canStart ||
@@ -225,8 +235,10 @@
       <button
         class:reserved={!session.running}
         disabled={!session.running || session.pending || session.accepting}
-        onclick={() => void session.cancel()}>{t('cancelPreview')}</button
+        onclick={() => void session.cancel()}
       >
+        {t('cancelPreview')}
+      </button>
     </div>
     <details>
       <summary>{t('rules')}</summary>
@@ -271,8 +283,10 @@
     {#if session.uncertain}
       <button
         disabled={session.pending || session.accepting}
-        onclick={() => void session.refreshOutcome()}>{t('refresh')}</button
+        onclick={() => void session.refreshOutcome()}
       >
+        {t('refresh')}
+      </button>
     {/if}
     {#if view?.phase === 'reviewing' && session.current}
       {#if session.mode === 'languageSuggestions'}
@@ -285,8 +299,10 @@
                 session.replacement = suggestion;
                 session.mode = 'languageCorrection';
                 void start();
-              }}>{t('previewWord', { word: suggestion })}</button
+              }}
             >
+              {t('previewWord', { word: suggestion })}
+            </button>
           {/each}
         </section>
       {:else}
@@ -330,8 +346,9 @@
               {#if !row.matches.length}<button
                   disabled={!session.canClose || !session.current}
                   onclick={() => onnavigate(row.cueId, 0, 0, session.operation)}
-                  >{t('goCue', { number: row.cueIndex + 1 })}</button
-                >{/if}
+                >
+                  {t('goCue', { number: row.cueIndex + 1 })}
+                </button>{/if}
               {#each shown as match, index (index)}
                 <div class="match">
                   <button
@@ -343,22 +360,25 @@
                         match.end,
                         session.operation,
                       )}
-                    >{t('goMatch', {
+                  >
+                    {t('goMatch', {
                       match: offset + index + 1,
                       cue: row.cueIndex + 1,
-                    })}</button
-                  >
+                    })}
+                  </button>
                   {#if session.mode === 'replace'}<button
                       disabled={!session.canAccept || match.skipped !== null}
                       onclick={() =>
                         void accept({
                           cueIndex: row.cueIndex,
                           matchIndex: offset + index,
-                        })}>{t('replaceOne')}</button
-                    >{/if}
-                  {#if match.skipped}<span class="skip"
-                      >{skipText(match.skipped)}</span
-                    >{/if}
+                        })}
+                    >
+                      {t('replaceOne')}
+                    </button>{/if}
+                  {#if match.skipped}<span class="skip">
+                      {skipText(match.skipped)}
+                    </span>{/if}
                 </div>
               {/each}
               {#if row.matchCount > 100}<nav aria-label={t('matchPages')}>
@@ -366,21 +386,23 @@
                     disabled={matchPending || offset === 0}
                     onclick={() =>
                       void matchPage(row.cueIndex, Math.max(0, offset - 100))}
-                    >{t('previousMatches')}</button
                   >
-                  <span
-                    >{t('range', {
+                    {t('previousMatches')}
+                  </button>
+                  <span>
+                    {t('range', {
                       first: offset + 1,
                       last: offset + shown.length,
                       total: row.matchCount,
-                    })}</span
-                  >
+                    })}
+                  </span>
                   <button
                     disabled={matchPending ||
                       offset + shown.length >= row.matchCount}
                     onclick={() => void matchPage(row.cueIndex, offset + 100)}
-                    >{t('nextMatches')}</button
                   >
+                    {t('nextMatches')}
+                  </button>
                 </nav>{/if}
             </section>
           {/each}
@@ -389,21 +411,23 @@
             <button
               disabled={!session.canStart || !view.offset}
               onclick={() => void session.page(Math.max(0, view.offset - 100))}
-              >{t('previousCues')}</button
             >
-            <span
-              >{t('range', {
+              {t('previousCues')}
+            </button>
+            <span>
+              {t('range', {
                 first: view.offset + 1,
                 last: view.offset + view.rows.length,
                 total: view.total,
-              })}</span
-            >
+              })}
+            </span>
             <button
               disabled={!session.canStart ||
                 view.offset + view.rows.length >= view.total}
               onclick={() => void session.page(view.offset + 100)}
-              >{t('nextCues')}</button
             >
+              {t('nextCues')}
+            </button>
           </nav>{/if}
       {/if}
     {/if}
@@ -411,11 +435,13 @@
   <div class="actions">
     <button
       disabled={!session.canClose}
-      onclick={() => onclose(session.operation)}>{t('close')}</button
+      onclick={() => onclose(session.operation)}
     >
-    <button disabled={!session.canAccept} onclick={() => void accept()}
-      >{t(session.mode === 'replace' ? 'acceptAll' : 'accept')}</button
-    >
+      {t('close')}
+    </button>
+    <button disabled={!session.canAccept} onclick={() => void accept()}>
+      {t(session.mode === 'replace' ? 'acceptAll' : 'accept')}
+    </button>
   </div>
 </dialog>
 

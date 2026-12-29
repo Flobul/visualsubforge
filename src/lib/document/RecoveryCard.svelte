@@ -95,15 +95,17 @@
             {#if entry.capturedMs !== null}
               <time>{interfaceDateTime(entry.capturedMs)}</time>
             {/if}
-            {#if entry.error}<span
-                >{recoveryMessage(entry.error, interfaceText())}</span
-              >{/if}
+            {#if entry.error}<span>
+                {recoveryMessage(entry.error, interfaceText())}
+              </span>{/if}
           </div>
           <button
             disabled={blocked || !!entry.error}
             data-recovery-source={entry.sourcePath}
-            onclick={() => void onchoose(entry.id, true)}>{t('recover')}</button
+            onclick={() => void onchoose(entry.id, true)}
           >
+            {t('recover')}
+          </button>
           {#if recovery.discardId === entry.id}
             <div class="confirmation">
               {#if recovery.discardError}
@@ -113,21 +115,24 @@
               <button
                 disabled={blocked}
                 onclick={(event) => void discard(entry.id, event.currentTarget)}
-                >{t('confirm')}</button
               >
+                {t('confirm')}
+              </button>
               <button
                 disabled={blocked}
                 use:focusCancel
                 onclick={() => recovery.confirmDiscard(null)}
-                >{t('cancel')}</button
               >
+                {t('cancel')}
+              </button>
             </div>
           {:else}
             <button
               disabled={blocked}
               onclick={() => recovery.confirmDiscard(entry.id)}
-              >{t('discard')}</button
             >
+              {t('discard')}
+            </button>
           {/if}
         </div>
       {/each}

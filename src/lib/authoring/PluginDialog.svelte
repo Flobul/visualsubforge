@@ -234,20 +234,22 @@
         {t('preview', { action: preview.action.label })}
       </h2>
       <div class="actions">
-        <button disabled={!session.canClose} onclick={onclose}
-          >{t('cancel')}</button
-        >
+        <button disabled={!session.canClose} onclick={onclose}>
+          {t('cancel')}
+        </button>
         <button
           data-variant="primary"
           disabled={!session.canAccept}
-          onclick={() => void accept()}>{t('applyAll')}</button
+          onclick={() => void accept()}
         >
+          {t('applyAll')}
+        </button>
       </div>
     {:else}
       <h2 id="plugin-title">{t('title')}</h2>
-      <button disabled={!session.canClose} onclick={onclose}
-        >{t('close')}</button
-      >
+      <button disabled={!session.canClose} onclick={onclose}>
+        {t('close')}
+      </button>
     {/if}
   </header>
   {#if list.storageError}
@@ -275,8 +277,10 @@
           } catch (e) {
             session.report(e);
           }
-        }}>{t('restoreGesture')}</button
+        }}
       >
+        {t('restoreGesture')}
+      </button>
     {/if}
     {#if subtitles.dirty && !session.applyingDraft && !preview.current() && !session.error}
       <p role="alert">{staleTrigger}</p>
@@ -295,8 +299,10 @@
           if (!(await session.applyDraft())) return;
           if (!request.current(true)) session.error = staleTrigger;
           else await session.preview(request.action);
-        }}>{t('draftPreview')}</button
+        }}
       >
+        {t('draftPreview')}
+      </button>
     {/if}
   {:else}
     {#if folder}
@@ -326,23 +332,23 @@
         <div class="entries">
           {#each folder.entries as entry (entry.path)}
             {#if !utf8Only || utf8Only[entry.trust.entry]}
-              <label
-                ><input
+              <label>
+                <input
                   type="checkbox"
                   bind:group={checked}
                   value={entry}
                 />{entry.trust.entry === 'general/general_plugin.js'
                   ? t('generalEntry', { file: entry.trust.entry })
-                  : entry.trust.entry}</label
-              >
+                  : entry.trust.entry}
+              </label>
             {/if}
           {/each}
         </div>
         {#if folder.dependencies.length}
           <details>
-            <summary
-              >{t('shared', { total: folder.dependencies.length })}</summary
-            >
+            <summary>
+              {t('shared', { total: folder.dependencies.length })}
+            </summary>
             <p>{folder.dependencies.join(', ')}</p>
           </details>
         {/if}
@@ -368,14 +374,18 @@
               disabled={!selected.length ||
                 selected.length > slots ||
                 session.pending}
-              onclick={() => void approve()}>{t('trustImport')}</button
+              onclick={() => void approve()}
             >
+              {t('trustImport')}
+            </button>
             <button
               onclick={() => {
                 folder = null;
                 session.error = '';
-              }}>{t('cancelImport')}</button
+              }}
             >
+              {t('cancelImport')}
+            </button>
           </div>
         </div>
       </section>
@@ -384,42 +394,55 @@
     <div class="actions">
       <button
         disabled={!session.canStart}
-        onclick={() => void inspect('import')}>{t('importFolder')}</button
+        onclick={() => void inspect('import')}
       >
+        {t('importFolder')}
+      </button>
       {#if !multi && !root}
-        <button disabled={!session.canStart} onclick={() => void session.pick()}
-          >{t('choose')}</button
+        <button
+          disabled={!session.canStart}
+          onclick={() => void session.pick()}
         >
+          {t('choose')}
+        </button>
       {/if}
       {#if session.path}
         <button
           disabled={!session.canStart || list.full}
-          onclick={() => void session.pick(true)}>{t('add')}</button
+          onclick={() => void session.pick(true)}
         >
+          {t('add')}
+        </button>
       {/if}
-      <span class="plugin-path" aria-label={t('path')} title={session.path}
-        >{session.path || t('pickManifest')}</span
-      >
+      <span class="plugin-path" aria-label={t('path')} title={session.path}>
+        {session.path || t('pickManifest')}
+      </span>
     </div>
     {#if root || list.storageError || list.automatic || list.automaticError}
       <div class="actions">
         {#if root}
           <button
             disabled={!session.canStart}
-            onclick={() => void inspect('refresh')}>{t('refresh')}</button
+            onclick={() => void inspect('refresh')}
           >
+            {t('refresh')}
+          </button>
           <button
             disabled={!session.canStart}
-            onclick={() => void inspect('move')}>{t('relocate')}</button
+            onclick={() => void inspect('move')}
           >
+            {t('relocate')}
+          </button>
           <button
             disabled={!session.canStart}
-            onclick={() => root && list.forget(root)}>{t('forget')}</button
+            onclick={() => root && list.forget(root)}
           >
+            {t('forget')}
+          </button>
         {/if}
-        <button disabled={!session.canStart} onclick={() => void list.reload()}
-          >{t('reload')}</button
-        >
+        <button disabled={!session.canStart} onclick={() => void list.reload()}>
+          {t('reload')}
+        </button>
       </div>
     {/if}
     {#if subtitles.dirty}
@@ -428,22 +451,26 @@
         <div class="actions">
           <button
             disabled={!session.canStart}
-            onclick={() => void session.applyDraft()}>{t('applyDraft')}</button
+            onclick={() => void session.applyDraft()}
           >
+            {t('applyDraft')}
+          </button>
           <button
             disabled={!session.canStart}
-            onclick={() => subtitles.revert()}>{t('discardDraft')}</button
+            onclick={() => subtitles.revert()}
           >
+            {t('discardDraft')}
+          </button>
         </div>
       </section>
     {/if}
     {#if available.length}
       <details class="handlers">
-        <summary
-          >{t('gestures', {
+        <summary>
+          {t('gestures', {
             total: available.filter(({ id }) => list.handler(id)).length,
-          })}</summary
-        >
+          })}
+        </summary>
         <p class="note">{t('gestureHint')}</p>
         {#each available as gesture (gesture.id)}
           {@const handler = list.handler(gesture.id)}
@@ -451,8 +478,8 @@
             (action) => action.id === gesture.id,
           )}
           <div class="gesture">
-            <label
-              ><span>{gesture.label}</span>
+            <label>
+              <span>{gesture.label}</span>
               <select
                 disabled={!session.canStart}
                 title={handler?.plugin.path}
@@ -467,11 +494,11 @@
               >
                 <option value={-1}>VSF</option>
                 {#each choices as item, i (item)}
-                  <option value={i} title={item.plugin.path}
-                    >{item.source}{choices.length > 1
+                  <option value={i} title={item.plugin.path}>
+                    {item.source}{choices.length > 1
                       ? ' · ' + (item.plugin.trust?.root ?? item.plugin.path)
-                      : ''}</option
-                  >
+                      : ''}
+                  </option>
                 {/each}
               </select>
             </label>
@@ -523,19 +550,24 @@
                   aria-pressed={index === list.active}
                   title={item.path}
                   onclick={() => (list.active = index)}
-                  >{index + 1}. {item.name || checkerLabel(item.path)}</button
                 >
+                  {index + 1}. {item.name || checkerLabel(item.path)}
+                </button>
                 <button
                   data-variant="quiet"
                   disabled={!index}
                   aria-label={t('moveChecker', { path: item.path })}
-                  onclick={() => list.earlier(index)}>{t('moveUp')}</button
+                  onclick={() => list.earlier(index)}
                 >
+                  {t('moveUp')}
+                </button>
                 <button
                   data-variant="quiet"
                   aria-label={t('removeChecker', { path: item.path })}
-                  onclick={() => list.remove(index)}>{t('remove')}</button
+                  onclick={() => list.remove(index)}
                 >
+                  {t('remove')}
+                </button>
               </div>
             {/each}
           </div>
@@ -548,33 +580,33 @@
         <legend>{t('runOptions')}</legend>
         {#if showAutomatic}
           <div class="automatic">
-            <label
-              ><input
+            <label>
+              <input
                 type="checkbox"
                 disabled={!list.automatic && !list.canApprove}
                 checked={!!list.automatic}
                 onchange={(event) =>
                   list.setAutomatic(event.currentTarget.checked)}
-              />{t('automatic')}</label
-            >
+              />{t('automatic')}
+            </label>
             {#if list.automatic}
-              <label
-                ><input
+              <label>
+                <input
                   type="checkbox"
                   checked={list.automatic.suggest}
                   onchange={(event) =>
                     list.setSuggestion(event.currentTarget.checked)}
-                />{t('suggest')}</label
-              >
-              <label
-                ><input
+                />{t('suggest')}
+              </label>
+              <label>
+                <input
                   type="checkbox"
                   disabled={!list.automatic.suggest}
                   checked={list.automatic.include}
                   onchange={(event) =>
                     list.setSuggestion(true, event.currentTarget.checked)}
-                />{t('include')}</label
-              >
+                />{t('include')}
+              </label>
             {/if}
             <p class="note">
               {t(
@@ -589,22 +621,22 @@
           <p class="note">{list.current.description} {t('estimates')}</p>
         {/if}
         <div class="scope">
-          <label
-            >{t('scope')}
+          <label>
+            {t('scope')}
             <select bind:value={session.scope}>
               <option value="all">{t('allCues')}</option>
-              <option value="selected"
-                >{t('selectedCues', {
+              <option value="selected">
+                {t('selectedCues', {
                   total: subtitles.selectedIds.size,
-                })}</option
-              >
-            </select></label
-          >
-          <label
-            ><input type="checkbox" bind:checked={session.includeCursor} />{t(
+                })}
+              </option>
+            </select>
+          </label>
+          <label>
+            <input type="checkbox" bind:checked={session.includeCursor} />{t(
               'provideCursor',
-            )}</label
-          >
+            )}
+          </label>
         </div>
         <p class="note cursor">
           {#if session.includeCursor && media.pausedCursorMs !== null}
@@ -629,38 +661,40 @@
                   onclick={() => {
                     if (i < 0) override(key, value);
                     else session.settings.splice(i, 1);
-                  }}><span>{i < 0 ? t('override') : t('reset')}</span></button
+                  }}
                 >
+                  <span>{i < 0 ? t('override') : t('reset')}</span>
+                </button>
               </div>
             {/each}
           {/if}
           <div class="preferences">
-            <label
-              >{t('cps')}
+            <label>
+              {t('cps')}
               <input
                 aria-label={t('pluginCps')}
                 bind:value={list.current.cps}
                 placeholder={t('useProfile')}
                 inputmode="decimal"
-              /></label
-            >
-            <label
-              >{t('rs')}
+              />
+            </label>
+            <label>
+              {t('rs')}
               <input
                 aria-label={t('pluginRs')}
                 bind:value={list.current.rs}
                 placeholder={t('noTarget')}
                 inputmode="numeric"
-              /></label
-            >
-            <label
-              >{t('sceneFilter')}
+              />
+            </label>
+            <label>
+              {t('sceneFilter')}
               <input
                 aria-label={t('pluginFilter')}
                 bind:value={list.current.filter}
                 inputmode="numeric"
-              /></label
-            >
+              />
+            </label>
           </div>
           <p class="note">
             {t('targetsHint')}
@@ -669,13 +703,16 @@
             <button
               onclick={() =>
                 session.settings.push({ key: '', type: 'text', value: '' })}
-              >{t('addSetting')}</button
             >
+              {t('addSetting')}
+            </button>
             <button
               disabled={!session.effective ||
                 !Object.keys(session.effective).length}
-              onclick={() => session.useSettings()}>{t('editSettings')}</button
+              onclick={() => session.useSettings()}
             >
+              {t('editSettings')}
+            </button>
           </div>
           <p class="note">
             {t('settingsHint')}
@@ -683,16 +720,16 @@
           {#each session.settings as setting, index (index)}<div
               class="setting"
             >
-              <label
-                >{t('name')}
+              <label>
+                {t('name')}
                 <input
                   aria-label={t('settingName', { number: index + 1 })}
                   bind:value={setting.key}
                   maxlength={128}
-                /></label
-              >
-              <label
-                >{t('type')}
+                />
+              </label>
+              <label>
+                {t('type')}
                 <select
                   aria-label={t('settingType', { number: index + 1 })}
                   bind:value={setting.type}
@@ -700,30 +737,37 @@
                     if (event.currentTarget.value === 'boolean')
                       setting.value = 'false';
                   }}
-                  ><option value="text">{t('text')}</option><option
-                    value="number">{t('number')}</option
-                  ><option value="boolean">{t('boolean')}</option></select
-                ></label
-              >
-              <label
-                >{t('value')}
+                >
+                  <option value="text">{t('text')}</option><option
+                    value="number"
+                  >
+                    {t('number')}
+                  </option><option value="boolean">{t('boolean')}</option>
+                </select>
+              </label>
+              <label>
+                {t('value')}
                 {#if setting.type === 'boolean'}<select
                     aria-label={t('settingValue', { number: index + 1 })}
                     bind:value={setting.value}
-                    ><option value="true">{t('true')}</option><option
-                      value="false">{t('false')}</option
-                    ></select
-                  >{:else}<input
+                  >
+                    <option value="true">{t('true')}</option><option
+                      value="false"
+                    >
+                      {t('false')}
+                    </option>
+                  </select>{:else}<input
                     aria-label={t('settingValue', { number: index + 1 })}
                     bind:value={setting.value}
                     maxlength={4096}
-                  />{/if}</label
-              >
+                  />{/if}
+              </label>
               <button
                 aria-label={t('removeSetting', { number: index + 1 })}
                 onclick={() => session.settings.splice(index, 1)}
-                >{t('remove')}</button
               >
+                {t('remove')}
+              </button>
             </div>{/each}
         </details>
       </fieldset>
@@ -740,16 +784,20 @@
           onclick={() => {
             keepRunPosition();
             void session.runEnabled();
-          }}>{t('runEnabled', { total: enabled })}</button
+          }}
         >
+          {t('runEnabled', { total: enabled })}
+        </button>
       {/if}
       <button
         disabled={!session.canRun}
         onclick={() => {
           keepRunPosition();
           void session.start('check');
-        }}>{t('run')}</button
+        }}
       >
+        {t('run')}
+      </button>
       <button
         data-alternate={session.batch ? t('cancelPlugin') : t('cancelChecks')}
         disabled={session.batch?.running
@@ -759,17 +807,19 @@
           session.batch?.running
             ? session.batch.cancel()
             : void session.cancel()}
-        ><span>{session.batch ? t('cancelChecks') : t('cancelPlugin')}</span
-        ></button
       >
+        <span>{session.batch ? t('cancelChecks') : t('cancelPlugin')}</span>
+      </button>
       {#if !choicesForPicker}
         <button
           disabled={!session.canRun}
           onclick={() => {
             keepRunPosition();
             void session.start('fix');
-          }}>{t('previewFixes')}</button
+          }}
         >
+          {t('previewFixes')}
+        </button>
       {:else if Object.keys(choicesForPicker).length}
         {@const caption =
           picked && Object.hasOwn(choicesForPicker, picked)
@@ -784,9 +834,9 @@
           >
             <option value="">{t('chooseAction')}</option>
             {#each Object.entries(choicesForPicker) as [id, label] (id)}
-              <option value={id}
-                >{pluginCaption(id, label, interfaceText())}</option
-              >
+              <option value={id}>
+                {pluginCaption(id, label, interfaceText())}
+              </option>
             {/each}
           </select>
           <span aria-hidden="true"><span>{caption}</span>▾</span>
@@ -798,8 +848,10 @@
             keepRunPosition();
             previewChoices = choicesForPicker;
             void session.start('fix', picked);
-          }}>{t('previewAction')}</button
+          }}
         >
+          {t('previewAction')}
+        </button>
       {/if}
     </div>
     {#if session.validation}<p role="alert">{session.validation}</p>{/if}
@@ -827,8 +879,8 @@
         void session.retryPreview();
       }}
     >
-      {t('retryPreview')}</button
-    >
+      {t('retryPreview')}
+    </button>
   {/if}
   {#if session.uncertain}<section role="alert">
       <p>
@@ -836,8 +888,10 @@
       </p>
       <button
         disabled={session.pending || session.accepting}
-        onclick={() => void session.reconcile()}>{t('refreshAccepted')}</button
+        onclick={() => void session.reconcile()}
       >
+        {t('refreshAccepted')}
+      </button>
     </section>{/if}
   {#if session.batch}
     {#key session.batch}<CheckerResults
@@ -1014,11 +1068,9 @@
                 {#if row.warning}
                   {@const { part, markup } = row.warning}
                   <p role="note">
-                    {#if part}<strong
-                        >{t(
-                          part === 'first' ? 'splitFirst' : 'splitSecond',
-                        )}</strong
-                      >{/if}
+                    {#if part}<strong>
+                        {t(part === 'first' ? 'splitFirst' : 'splitSecond')}
+                      </strong>{/if}
                     {#if markup}{t(
                         markup === 'tooLarge'
                           ? 'markupLarge'
@@ -1048,10 +1100,11 @@
                               view.changesOffset + index,
                               after,
                             )}
-                          >{t(after ? 'readAfter' : 'readBefore', {
+                        >
+                          {t(after ? 'readAfter' : 'readBefore', {
                             number: row.cueIndex + 1,
-                          })}</button
-                        >{/if}
+                          })}
+                        </button>{/if}
                     </div>{/each}
                 </div>
               </article>{/each}
@@ -1083,9 +1136,9 @@
               onclick={() => void accept()}
               data-alternate={session.accepting ? t('accept') : t('accepting')}
             >
-              <span aria-live="polite"
-                >{session.accepting ? t('accepting') : t('accept')}</span
-              >
+              <span aria-live="polite">
+                {session.accepting ? t('accepting') : t('accept')}
+              </span>
             </button>{/if}
         </section>
       {/if}

@@ -1633,15 +1633,17 @@
       {interfaceText().t('playback:noMedia')}
     {/if}
   {:else}
-    {#if video && nativeMenus}<span>{interfaceText().t('playback:drop')}</span
-      >{/if}
+    {#if video && nativeMenus}<span>
+        {interfaceText().t('playback:drop')}
+      </span>{/if}
     <button
       class="open-media"
       class:compact={!video}
       disabled={!workspace.canAct || media.pending}
       onclick={() => void workspace.run('openMedia')}
-      >{interfaceText().t('playback:mediaAction')}</button
     >
+      {interfaceText().t('playback:mediaAction')}
+    </button>
   {/if}
 {/snippet}
 <main

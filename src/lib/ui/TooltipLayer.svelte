@@ -21,12 +21,12 @@
     bind:offsetHeight={height}
     style:top={`min(${owner.content.y}px, calc(100dvh - ${height + 8}px))`}
   >
-    <span
-      >{interfaceText().getFixedT(
+    <span>
+      {interfaceText().getFixedT(
         null,
         'actions',
-      )(owner.content.id)}{#if reason}<br />{reason}{/if}</span
-    ><Kbd shortcut={description.shortcut} />
+      )(owner.content.id)}{#if reason}<br />{reason}{/if}
+    </span><Kbd shortcut={description.shortcut} />
   </div>
 {/if}
 

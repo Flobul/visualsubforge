@@ -596,10 +596,12 @@
       {/if}
       {#if error}<span
           role="alert"
-          title={detail ? error + ' · ' + detail : error}>{error}</span
+          title={detail ? error + ' · ' + detail : error}
         >
-      {:else}<span role="status"
-          >{!documentLoaded
+          {error}
+        </span>
+      {:else}<span role="status">
+          {!documentLoaded
             ? t('open')
             : session.paused
               ? t('paused')
@@ -607,8 +609,8 @@
                 ? t('checking')
                 : updating.showUpdating
                   ? t('updating')
-                  : summary || t('waiting')}</span
-        >
+                  : summary || t('waiting')}
+        </span>
       {/if}
     </div>
     {#if compact}
@@ -628,8 +630,10 @@
             toolsOpen = true;
             await tick();
             proposalWarning?.focus();
-          }}>⚠</button
+          }}
         >
+          ⚠
+        </button>
       </div>
       <button
         class="filters-toggle"
@@ -654,9 +658,9 @@
         class:warn={groupConflict}
       >
         <span>{interfaceText().t('issues:timingGroups')}</span>
-        <svg aria-hidden="true" viewBox="0 0 20 20"
-          ><path d="M1 4h11v4H1zM7 12h12v4H7z" /></svg
-        >
+        <svg aria-hidden="true" viewBox="0 0 20 20">
+          <path d="M1 4h11v4H1zM7 12h12v4H7z" />
+        </svg>
       </button>
     {/if}
     {#if onfixtiming && (batch?.timing || view?.timingFindingsCount)}<button
@@ -665,10 +669,11 @@
         title={t('timing')}
         aria-label={t('timing')}
         onclick={onfixtiming}
-        ><span>{t('timing')}</span><svg aria-hidden="true" viewBox="0 0 20 20"
-          ><circle cx="10" cy="10" r="8" /><path d="M10 5v5l4 2" /></svg
-        ></button
-      >{/if}
+      >
+        <span>{t('timing')}</span><svg aria-hidden="true" viewBox="0 0 20 20">
+          <circle cx="10" cy="10" r="8" /><path d="M10 5v5l4 2" />
+        </svg>
+      </button>{/if}
     <button
       onclick={() => {
         wordError = null;
@@ -677,19 +682,21 @@
       aria-label={t('again')}
       title={t('again')}
       disabled={disabled || !documentLoaded}
-      ><span>{t('again')}</span><svg aria-hidden="true" viewBox="0 0 20 20"
-        ><path d="M17 8a7 7 0 1 0 0 5M17 2v6h-6" /></svg
-      ></button
     >
+      <span>{t('again')}</span><svg aria-hidden="true" viewBox="0 0 20 20">
+        <path d="M17 8a7 7 0 1 0 0 5M17 2v6h-6" />
+      </svg>
+    </button>
     <button
       onclick={() => session.pause()}
       disabled={session.paused || disabled || !documentLoaded}
       aria-label={t('pause')}
       title={t('pause')}
-      ><span>{t('pause')}</span><svg aria-hidden="true" viewBox="0 0 20 20"
-        ><path stroke-width="3" d="M7 3v14M13 3v14" /></svg
-      ></button
     >
+      <span>{t('pause')}</span><svg aria-hidden="true" viewBox="0 0 20 20">
+        <path stroke-width="3" d="M7 3v14M13 3v14" />
+      </svg>
+    </button>
     {#if batch && documentLoaded}
       <div class="primary-actions">
         <select
@@ -710,15 +717,16 @@
           data-filtered={t('applyFiltered', { total: selectedFixes.length })}
           disabled={applying || !selectedFixes.length || !validation}
           onclick={() => apply(selectedFixes, selected)}
-          ><bdi>{t(action, { total: selectedFixes.length })}</bdi></button
         >
+          <bdi>{t(action, { total: selectedFixes.length })}</bdi>
+        </button>
       </div>
     {/if}
   </header>
   <div class="tools" class:collapsed={compact && !toolsOpen}>
     <div class="filters">
-      <label
-        ><span>{t('rule')}</span>
+      <label>
+        <span>{t('rule')}</span>
         <select
           aria-label={t('filterRule')}
           title={session.rule
@@ -731,14 +739,17 @@
             changedFilter();
           }}
         >
-          <option value="">{t('allRules')}</option
-          >{#each qualityRules as rule (rule.id)}<option value={rule.id}
-              >{interfaceText().t(`issues:${rule.id}`)}</option
-            >{/each}
-        </select></label
-      >
-      <label
-        ><span>{t('severity')}</span>
+          <option value="">
+            {t('allRules')}
+          </option>{#each qualityRules as rule (rule.id)}<option
+              value={rule.id}
+            >
+              {interfaceText().t(`issues:${rule.id}`)}
+            </option>{/each}
+        </select>
+      </label>
+      <label>
+        <span>{t('severity')}</span>
         <select
           aria-label={t('filterSeverity')}
           title={t(session.severity ?? 'all')}
@@ -748,14 +759,15 @@
               null) as QualityRequest['severity'];
             changedFilter();
           }}
-          ><option value="">{t('all')}</option><option value="violation"
-            >{t('violation')}</option
-          ><option value="advisory">{t('advisory')}</option></select
-        ></label
-      >
+        >
+          <option value="">{t('all')}</option><option value="violation">
+            {t('violation')}
+          </option><option value="advisory">{t('advisory')}</option>
+        </select>
+      </label>
       {#if batch}
-        <label
-          ><span>{t('source')}</span>
+        <label>
+          <span>{t('source')}</span>
           <select
             aria-label={t('source')}
             value={batch.source}
@@ -764,16 +776,16 @@
               changedFilter();
             }}
           >
-            <option value="">{t('allSources')}</option><option value="builtIn"
-              >{t('builtIn')}</option
-            ><option value="plugins">{t('plugins')}</option>
+            <option value="">{t('allSources')}</option><option value="builtIn">
+              {t('builtIn')}
+            </option><option value="plugins">{t('plugins')}</option>
             {#each sources as [key, label] (key)}
               <option value={key}>{label}</option>
             {/each}
             {#if batch.source.startsWith('checker:') && !sources.has(batch.source)}
-              <option disabled value={batch.source}
-                >{t('checkerNoResults')}</option
-              >
+              <option disabled value={batch.source}>
+                {t('checkerNoResults')}
+              </option>
             {/if}
           </select>
         </label>
@@ -781,19 +793,19 @@
     </div>
     <div class="options">
       {#if batch}
-        <label
-          ><input
+        <label>
+          <input
             type="checkbox"
             checked={batch.fixable}
             onchange={(e) => {
               batch!.fixable = e.currentTarget.checked;
               changedFilter();
             }}
-          />{t('fixable')}</label
-        >
+          />{t('fixable')}
+        </label>
         {#if batch.timing}
-          <span
-            >{batch.timing === 'all'
+          <span>
+            {batch.timing === 'all'
               ? t('timingOnly')
               : interfaceText().t(
                   batch.timing === 'gap'
@@ -801,12 +813,12 @@
                     : batch.timing === 'duration'
                       ? 'repair:speed'
                       : 'repair:shots',
-                )}</span
-          >
+                )}
+          </span>
         {/if}
-        {#if batch.filteredList}<button onclick={() => batch?.reset()}
-            >{t('reset')}</button
-          >{/if}
+        {#if batch.filteredList}<button onclick={() => batch?.reset()}>
+            {t('reset')}
+          </button>{/if}
       {/if}
       <button
         disabled={!usable ||
@@ -820,8 +832,9 @@
         }}
         aria-label={t('previous', { shortcut: '⇧F4' })}
         title={t('previous', { shortcut: '⇧F4' })}
-        ><span>{t('previous', { shortcut: '⇧F4' })}</span></button
       >
+        <span>{t('previous', { shortcut: '⇧F4' })}</span>
+      </button>
       <button
         disabled={!usable ||
           session.stale ||
@@ -834,8 +847,9 @@
         }}
         aria-label={t('next', { shortcut: 'F4' })}
         title={t('next', { shortcut: 'F4' })}
-        ><span>{t('next', { shortcut: 'F4' })}</span></button
       >
+        <span>{t('next', { shortcut: 'F4' })}</span>
+      </button>
     </div>
     {#if view?.profileHash}
       <div class="result-summary">
@@ -855,22 +869,24 @@
                 details.getBoundingClientRect().top -
                 findings.getBoundingClientRect().top;
               details.querySelector('summary')?.focus({ preventScroll: true });
-            }}>{t('partial')}</button
+            }}
           >
+            {t('partial')}
+          </button>
         {/if}
       </div>
     {/if}
     {#if batch && documentLoaded}
       <div class="options">
-        <label
-          ><input
+        <label>
+          <input
             type="checkbox"
             checked={!!eligible.length && eligibleCount === eligible.length}
             indeterminate={!!eligibleCount && eligibleCount !== eligible.length}
             disabled={disabled || !eligible.length}
             onchange={(e) => batch?.toggle(eligible, e.currentTarget.checked)}
-          />{t('eligible')}</label
-        >
+          />{t('eligible')}
+        </label>
         <button
           disabled={!batch.show && (!projection || !selectedFixes.length)}
           aria-expanded={batch.show}
@@ -885,8 +901,10 @@
               void tick().then(() => {
                 if (findings) findings.scrollTop = savedTop;
               });
-          }}>{t(batch.show ? 'hide' : 'show')}</button
+          }}
         >
+          {t(batch.show ? 'hide' : 'show')}
+        </button>
       </div>
       {#if proposalError}
         <div
@@ -908,14 +926,14 @@
     aria-busy={updating.showUpdating}
   >
     {#if batch && projection}
-      <small class="breakdown"
-        >{t('timeFix')}
+      <small class="breakdown">
+        {t('timeFix')}
         {changes.timing} · {t('textFix')}
         {changes.text} · {t('pluginFix')}
         {changes.plugin} · {t('manualCount', {
           total: changes.manual,
-        })}</small
-      >
+        })}
+      </small>
       {#if blockFix}<div>{interfaceText().t('timing:dirty')}</div>{/if}
       {#each batch.plan.view?.failures ?? [] as failure, i (i)}
         <div role="alert">
@@ -923,13 +941,13 @@
             source: failure.source,
             message: checkerAdvice(failure.advice),
           })}
-          <button {disabled} onclick={() => session.restart()}
-            >{t('again')}</button
-          >
+          <button {disabled} onclick={() => session.restart()}>
+            {t('again')}
+          </button>
           {#if failure.message}<details>
-              <summary>{t('checkerDetails')}</summary><bdi
-                >{failure.message}</bdi
-              >
+              <summary>{t('checkerDetails')}</summary><bdi>
+                {failure.message}
+              </bdi>
             </details>{/if}
         </div>
       {/each}
@@ -958,9 +976,9 @@
               />
             {/each}
             {#if selectedFixes.length > 20}
-              <button disabled={!previewStart} onclick={() => previewPage--}
-                >{t('prevPage')}</button
-              >
+              <button disabled={!previewStart} onclick={() => previewPage--}>
+                {t('prevPage')}
+              </button>
               {t('previewPage', {
                 first: previewStart + 1,
                 last: Math.min(previewStart + 20, selectedFixes.length),
@@ -968,8 +986,10 @@
               })}
               <button
                 disabled={previewStart + 20 >= selectedFixes.length}
-                onclick={() => previewPage++}>{t('nextPage')}</button
+                onclick={() => previewPage++}
               >
+                {t('nextPage')}
+              </button>
             {/if}
           {/if}
         </section>
@@ -1018,8 +1038,9 @@
               disabled={!usable}
               aria-disabled={!usable || wordPending}
               onclick={() => void wordChange({ kind: 'clearIgnored' })}
-              >{t('clear')}</button
             >
+              {t('clear')}
+            </button>
           {/if}
           {#if limitations.length}<p>
               {t('limits')}
@@ -1082,23 +1103,26 @@
             onclick={(event) => {
               if (expanded && projection) followed = null;
               else inspect(finding, key, event.currentTarget);
-            }}>{label}</button
+            }}
           >
+            {label}
+          </button>
           <span>{t(finding.severity)}</span>
-          {#if projection && !proposals.length}<span>{t('manualReview')}</span
-            >{/if}
+          {#if projection && !proposals.length}<span>
+              {t('manualReview')}
+            </span>{/if}
           {#each proposals as p (p.id)}
-            {#if p.changes.length > 1}<span
-                >{t('group', {
+            {#if p.changes.length > 1}<span>
+                {t('group', {
                   total: p.changes.length,
                   cues: linkedNumbers.get(p.id),
-                })}</span
-              >{:else if p.changes[0] && p.changes[0].cueId !== finding.cueId}
-              <span
-                >{t('otherCue', {
+                })}
+              </span>{:else if p.changes[0] && p.changes[0].cueId !== finding.cueId}
+              <span>
+                {t('otherCue', {
                   number: numbers.get(p.changes[0].cueId) ?? '—',
-                })}</span
-              >
+                })}
+              </span>
             {/if}
             {#if projection?.visible.has(p.id) && p.conflictsWith.length}
               <small>{t('chooseAlternative')}</small>
@@ -1111,20 +1135,20 @@
           {/each}
           {#if expanded && projection && batch}
             {#each proposals as p (p.id)}
-              {#each p.dependsOn as id (id)}<small
-                  >{t('needs', {
+              {#each p.dependsOn as id (id)}<small>
+                  {t('needs', {
                     number:
                       numbers.get(
                         projection.byId.get(id)?.changes[0]?.cueId ?? '',
                       ) ?? '—',
-                  })}</small
-                >{/each}
+                  })}
+                </small>{/each}
               {#if p.conflictsWith.length}
-                <small
-                  >{t('alternative', {
+                <small>
+                  {t('alternative', {
                     number: alternativeNumbers(p, projection, numbers),
-                  })}</small
-                >
+                  })}
+                </small>
               {/if}
               <ProposalChanges proposal={p} {numbers} {onnavigate} />
               {#if projection.visible.has(p.id)}
@@ -1133,14 +1157,15 @@
                   disabled={applying ||
                     !ids.every((id) => batch?.selected.has(id))}
                   onclick={() => apply(ids, Number(finding.cueId))}
-                  >{t('nextFix')}</button
                 >
+                  {t('nextFix')}
+                </button>
               {/if}
             {/each}
             {@const manual = manuals.get(finding.cueIndex)}
             {#if manual && finding.rule && manual.rules.includes(finding.rule)}
-              <small
-                >{t(
+              <small>
+                {t(
                   cues[finding.cueIndex]?.assignment?.locked
                     ? 'lockedTiming'
                     : 'manualTiming',
@@ -1156,8 +1181,10 @@
               onclick={() => {
                 batch?.toggle(proposals, false);
                 void visit(offset + index + 1);
-              }}>{t('skip')}</button
+              }}
             >
+              {t('skip')}
+            </button>
           {/if}
           {#if plugin}<small>{plugin.message}</small>
           {:else if finding.rule}
@@ -1167,16 +1194,16 @@
               {@const reason = explanationText(finding, interfaceText())}
               <details class="evidence">
                 <summary>{t('evidence')}</summary>
-                <span
-                  >{t('measurement', {
+                <span>
+                  {t('measurement', {
                     severity: t(`level_${finding.severity}`),
                     value:
                       finding.measured === null
                         ? t('unavailable')
                         : finding.measured,
                     expected: expectedText(finding, interfaceText()),
-                  })}</span
-                >
+                  })}
+                </span>
                 {#if reason !== advice}<p>{reason}</p>{/if}
               </details>
             {/if}
@@ -1184,16 +1211,18 @@
               <button
                 disabled={!usable || blockFix}
                 onclick={() => ongroups(Number(finding.cueId))}
-                >{interfaceText().t('issues:overlapGroups')}</button
               >
+                {interfaceText().t('issues:overlapGroups')}
+              </button>
             {/if}
             {#if finding.relatedCueId}<button
                 {disabled}
                 data-nav-key={'related-' + key}
                 onclick={(event) =>
                   onnavigate(finding.relatedCueId!, event.currentTarget)}
-                >{t('related')}</button
-              >{/if}
+              >
+                {t('related')}
+              </button>{/if}
 
             {#if followed?.key === key && followed.generation === view.key.generation && String(selected) === finding.cueId}
               {#if onreviewcue && timingFamily(finding.rule)}
@@ -1201,8 +1230,9 @@
                   disabled={!usable || session.stale || blockFix}
                   onclick={() =>
                     onreviewcue?.(finding.rule, Number(finding.cueId))}
-                  >{t('review')}</button
                 >
+                  {t('review')}
+                </button>
               {/if}
               {#if !projection && !batch?.plan.pending && !batch?.filteredList && (!batch || batch.scope === 'all') && fixes?.plan?.cueId === finding.cueId && onfixcue && fixes.count}
                 <span>{fixSummary(fixes.plan, interfaceText())}</span>
@@ -1214,24 +1244,25 @@
                   title={fixSummary(fixes.plan, interfaceText()) +
                     '. ' +
                     t('apply')}
-                  onclick={onfixcue}>{t('fix', { count: fixes.count })}</button
+                  onclick={onfixcue}
                 >
+                  {t('fix', { count: fixes.count })}
+                </button>
               {:else if !projection && fixes?.plan?.cueId === finding.cueId && !finding.language}
                 <small>{t('manual')}</small>
               {/if}
             {/if}
             {#if finding.language}
               <span>{t('quoted', { word: finding.language.word })}</span>
-              {#if finding.language.manualReason}<small
-                  >{manualText(finding, interfaceText())}</small
-                >
+              {#if finding.language.manualReason}<small>
+                  {manualText(finding, interfaceText())}
+                </small>
               {:else}<button
                   disabled={!usable || wordPending}
                   onclick={() => review(finding)}
-                  >{finding.rule === 'spelling'
-                    ? t('suggest')
-                    : t('correction')}</button
-                >{/if}
+                >
+                  {finding.rule === 'spelling' ? t('suggest') : t('correction')}
+                </button>{/if}
               {#if finding.rule === 'spelling'}
                 <button
                   disabled={!usable}
@@ -1242,8 +1273,10 @@
                       language:
                         view.profile.languageTools?.dictionary ?? 'en-US',
                       word: finding.language!.word,
-                    })}>{t('ignore')}</button
+                    })}
                 >
+                  {t('ignore')}
+                </button>
                 <button
                   disabled={!usable}
                   aria-disabled={!usable || wordPending}
@@ -1253,8 +1286,10 @@
                       language:
                         view.profile.languageTools?.dictionary ?? 'en-US',
                       word: finding.language!.word,
-                    })}>{t('add')}</button
+                    })}
                 >
+                  {t('add')}
+                </button>
               {/if}
             {/if}
           {/if}
@@ -1265,19 +1300,23 @@
     {#if view && total > 100}<div class="paging">
         <button
           disabled={!usable || !offset}
-          onclick={() => go(Math.max(0, offset - 100))}>{t('prevPage')}</button
+          onclick={() => go(Math.max(0, offset - 100))}
         >
-        <span
-          >{t('page', {
+          {t('prevPage')}
+        </button>
+        <span>
+          {t('page', {
             first: offset + 1,
             last: Math.min(offset + 100, total),
             total: total,
-          })}</span
-        >
+          })}
+        </span>
         <button
           disabled={!usable || offset + 100 >= total}
-          onclick={() => go(offset + 100)}>{t('nextPage')}</button
+          onclick={() => go(offset + 100)}
         >
+          {t('nextPage')}
+        </button>
       </div>{/if}
   </div>
 </section>

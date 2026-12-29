@@ -202,13 +202,16 @@
 >
   <header>
     <h2 id="action-browser-title">{title}</h2>
-    {#if shortcuts && mode === 'shortcuts'}<span>{t(shortcuts.preset)}</span
-      >{/if}
+    {#if shortcuts && mode === 'shortcuts'}<span>
+        {t(shortcuts.preset)}
+      </span>{/if}
     <button
       disabled={pending}
       aria-describedby="action-empty"
-      onclick={() => void run(onclose)}>{t('close')}</button
+      onclick={() => void run(onclose)}
     >
+      {t('close')}
+    </button>
   </header>
   <!-- The live region announces the empty result. Also using it as the
        focused field's description makes NVDA repeat the same notice. -->
@@ -254,20 +257,20 @@
             <span>{action.label}</span><span class="bindings">
               {#if shortcuts}
                 {#each shortcuts.bindings.filter((binding) => binding.action === action.id && platformKey(binding, mac)) as binding (binding.mode)}
-                  <span
-                    ><small>{t(binding.mode)}</small><Kbd
+                  <span>
+                    <small>{t(binding.mode)}</small><Kbd
                       shortcut={platformKey(binding, mac)}
-                    /></span
-                  >
+                    />
+                  </span>
                 {:else}<small>{t('unassigned')}</small>{/each}
               {:else}
                 <Kbd {shortcut} />
                 {#each action.alternateShortcuts as alternative (alternative)}<Kbd
                     shortcut={alternative}
                   />{/each}
-                {#if !shortcut && !action.alternateShortcuts.length}<small
-                    >{t('unassigned')}</small
-                  >{/if}
+                {#if !shortcut && !action.alternateShortcuts.length}<small>
+                    {t('unassigned')}
+                  </small>{/if}
               {/if}
             </span>
           </div>
@@ -282,11 +285,15 @@
             aria-pressed={context.checks?.[action.id]}
             disabled={pending || !!reason}
             onclick={() => void run(() => onaction(action.id))}
-            ><span
-              >{#if context.checks?.[action.id]}<span
+          >
+            <span>
+              {#if context.checks?.[action.id]}<span
                   class="check"
-                  aria-hidden="true">✓</span
-                >{/if}{action.id === 'saveProjectAs' && !context.projectAttached
+                  aria-hidden="true"
+                >
+                  ✓
+                </span>{/if}{action.id === 'saveProjectAs' &&
+              !context.projectAttached
                 ? interfaceText().t('workspace:createProject')
                 : action.label}
               {#if palette && action.id === 'save'}
@@ -300,9 +307,9 @@
               {:else if palette && action.id === 'resync'}
                 <small>{t('resyncHint')}</small>
               {/if}
-              {#if reason}<small>{reason}</small>{/if}</span
-            ><Kbd {shortcut} /></button
-          >
+              {#if reason}<small>{reason}</small>{/if}
+            </span><Kbd {shortcut} />
+          </button>
         {/if}
       {/each}
     {/each}
@@ -315,11 +322,11 @@
             : ''}
         {#if mode === 'shortcuts'}
           <div class="shortcut-row">
-            <span>{item.label}<small>{item.source}</small></span><span
-              >{#if shortcut}<Kbd {shortcut} />{:else}<small
-                  >{t('unassigned')}</small
-                >{/if}</span
-            >
+            <span>{item.label}<small>{item.source}</small></span><span>
+              {#if shortcut}<Kbd {shortcut} />{:else}<small>
+                  {t('unassigned')}
+                </small>{/if}
+            </span>
           </div>
         {:else}
           <button
@@ -331,13 +338,13 @@
             disabled={pending || !context.document}
             onclick={() => void run(() => onplugin!(item))}
           >
-            <span
-              >{item.label}<small title={item.plugin.path}
-                >{item.source} · {context.document
+            <span>
+              {item.label}<small title={item.plugin.path}>
+                {item.source} · {context.document
                   ? t('preview')
-                  : interfaceText().t('availability:subtitles')}</small
-              ></span
-            >
+                  : interfaceText().t('availability:subtitles')}
+              </small>
+            </span>
             <Kbd {shortcut} />
           </button>
         {/if}
@@ -361,8 +368,9 @@
           onpointermove={highlight}
           disabled={pending}
           onclick={() => void run(() => oncue(cue.id))}
-          ><span>#{number} · {cue.text}</span></button
         >
+          <span>#{number} · {cue.text}</span>
+        </button>
       {/each}
     {/if}
     <!-- Mount the live region before a search can leave the list empty. -->
@@ -376,9 +384,9 @@
     </p>
   </div>
   {#if deferSearch}
-    <span class="sr-only" aria-live="polite" aria-atomic="true"
-      >{announcement}</span
-    >
+    <span class="sr-only" aria-live="polite" aria-atomic="true">
+      {announcement}
+    </span>
   {/if}
   {#if mode === 'shortcuts'}<p class="note">
       {t('note')}

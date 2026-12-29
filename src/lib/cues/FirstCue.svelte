@@ -42,15 +42,15 @@
       disabled={!workspace.canAct || !create.plan}
       onclick={() => void workspace.run('createCue')}
     >
-      <span
-        >{t(
+      <span>
+        {t(
           editing.context.range
             ? 'fromRange'
             : mediaLoaded
               ? 'atPlayhead'
               : 'atStart',
-        )}</span
-      >
+        )}
+      </span>
       {#each [t('fromRange'), t('atPlayhead'), t('atStart')] as label, i (i)}
         <span class="reserve" aria-hidden="true" data-label={label}></span>
       {/each}
@@ -67,26 +67,30 @@
     <button
       disabled={!workspace.canAct}
       onclick={() => void workspace.run('openSubtitles')}
-      >{t('openSubtitles')}</button
     >
+      {t('openSubtitles')}
+    </button>
   </div>
   <div class="actions offers">
     {#if tracks}
-      <span role="status"
-        >{tracks.count
+      <span role="status">
+        {tracks.count
           ? extract('textTracks', { count: tracks.count })
-          : extract('noTextTracks')}</span
-      >
+          : extract('noTextTracks')}
+      </span>
       <button
         disabled={!workspace.canAct}
         onclick={() => void extraction.open(tracks.path)}
-        >{extract(tracks.count ? 'chooseTrack' : 'viewTracks')}</button
       >
+        {extract(tracks.count ? 'chooseTrack' : 'viewTracks')}
+      </button>
       <button
         data-variant="quiet"
         aria-label={extract('dismissNotice')}
-        onclick={() => extraction.dismiss()}>×</button
+        onclick={() => extraction.dismiss()}
       >
+        ×
+      </button>
     {/if}
     <MatchingSubtitleOffer {matches} disabled={!workspace.canAct} />
   </div>

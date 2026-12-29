@@ -120,40 +120,49 @@
         <button
           disabled={!workspace.canAct}
           aria-haspopup="dialog"
-          onclick={() => ongroup?.(group)}>{menu(group)}</button
+          onclick={() => ongroup?.(group)}
         >
+          {menu(group)}
+        </button>
       {/each}
     </nav>
   {/if}
   {#if recoveryAvailable}<button
       disabled={!workspace.canAct}
-      onclick={onrecovery}>{interfaceText().t('recovery:action')}</button
-    >{/if}
-  {#if doc.loaded}<button disabled={!workspace.canAct} onclick={onissues}
-      >{issueCount === null
+      onclick={onrecovery}
+    >
+      {interfaceText().t('recovery:action')}
+    </button>{/if}
+  {#if doc.loaded}<button disabled={!workspace.canAct} onclick={onissues}>
+      {issueCount === null
         ? t('issuesPending')
-        : interfaceText().t('start:issues', { count: issueCount })}</button
-    >{/if}
+        : interfaceText().t('start:issues', { count: issueCount })}
+    </button>{/if}
   {#if !nativeMenus}
     <button
       disabled={workspace.busy || !workspace.ready}
       onclick={() => void workspace.run('openProject')}
-      >{t('openProject')}</button
     >
+      {t('openProject')}
+    </button>
     <button
       disabled={!workspace.canAct}
       onclick={() => void workspace.run('importLegacyProject')}
-      >{t('importProject')}</button
     >
+      {t('importProject')}
+    </button>
     <button
       disabled={workspace.busy || !workspace.ready || !status.available}
-      onclick={() => void workspace.run('openMedia')}>{t('openMedia')}</button
+      onclick={() => void workspace.run('openMedia')}
     >
+      {t('openMedia')}
+    </button>
     <button
       disabled={workspace.busy || !workspace.ready}
       onclick={() => void workspace.run('openSubtitles')}
-      >{t('openSubtitles')}</button
     >
+      {t('openSubtitles')}
+    </button>
   {/if}
   {#if comparisonFile}
     <button class="comparison" onclick={onchanges}>
@@ -168,8 +177,8 @@
       {#if subtitleState}<span
           class:dirty={doc.dirty || draftDirty || doc.requiresSaveAs}
         >
-          · {subtitleState}</span
-        >{/if}
+          · {subtitleState}
+        </span>{/if}
     </span>
     {#if doc.loaded || status.loaded || projects.path}
       <span
@@ -189,14 +198,18 @@
       aria-label={t('move')}
       title={t('drag', { name: doc.path ?? documentName })}
       onmousedown={(event) => void chrome?.drag(event)}
-      ondblclick={() => void chrome?.maximize()}>{@render filename()}</button
+      ondblclick={() => void chrome?.maximize()}
     >
+      {@render filename()}
+    </button>
   {:else}
     <span
       class="filename"
       class:save-as={doc.requiresSaveAs}
-      title={doc.path ?? documentName}>{@render filename()}</span
+      title={doc.path ?? documentName}
     >
+      {@render filename()}
+    </span>
   {/if}
   {#if doc.loaded || status.loaded || projects.path}
     <div class="save-actions">
@@ -204,8 +217,10 @@
         disabled={!workspace.canAct}
         data-variant="primary"
         title={projectTitle}
-        onclick={() => void workspace.run('save')}>{t('save')}</button
+        onclick={() => void workspace.run('save')}
       >
+        {t('save')}
+      </button>
       <select
         aria-label={t('saveMenu')}
         title={t('exportMenu')}
@@ -223,56 +238,70 @@
         }}
       >
         <option value="" disabled selected></option>
-        <option value="saveProjectAs"
-          >{projects.path
+        <option value="saveProjectAs">
+          {projects.path
             ? interfaceText().t('actions:saveProjectAs')
-            : t('createProject')}</option
-        >
-        <option value="saveAs" disabled={!doc.loaded}
-          >{interfaceText().t('actions:saveAs')}</option
-        >
+            : t('createProject')}
+        </option>
+        <option value="saveAs" disabled={!doc.loaded}>
+          {interfaceText().t('actions:saveAs')}
+        </option>
         <option
           value="convertSubtitles"
           disabled={!doc.loaded || doc.format?.name === 'vtt'}
-          >{interfaceText().t('actions:convertSubtitles')}</option
         >
+          {interfaceText().t('actions:convertSubtitles')}
+        </option>
       </select>
     </div>
   {/if}
   {#if chrome?.custom}
     <div class="captions" aria-label={t('controls')}>
-      <button aria-label={t('minimize')} onclick={() => void chrome?.minimize()}
-        >—</button
+      <button
+        aria-label={t('minimize')}
+        onclick={() => void chrome?.minimize()}
       >
-      <button aria-label={t('maximize')} onclick={() => void chrome?.maximize()}
-        >□</button
+        —
+      </button>
+      <button
+        aria-label={t('maximize')}
+        onclick={() => void chrome?.maximize()}
       >
+        □
+      </button>
       <button
         aria-label={t('close')}
         disabled={!workspace.canAct}
-        onclick={() => void workspace.run('quit')}>×</button
+        onclick={() => void workspace.run('quit')}
       >
+        ×
+      </button>
     </div>
   {/if}
   {#if !nativeMenus}
     <button
       class="quiet"
       onclick={() => void workspace.run('diagnostics')}
-      aria-pressed={diagnostics}>{t('diagnostics')}</button
+      aria-pressed={diagnostics}
     >
+      {t('diagnostics')}
+    </button>
     <button
       disabled={!workspace.canAct}
       onclick={() => void workspace.run('settings')}
-      >{interfaceText().t('actions:settings')}</button
     >
+      {interfaceText().t('actions:settings')}
+    </button>
     <button
       disabled={workspace.busy ||
         workspace.confirming ||
         !workspace.ready ||
         !status.loaded ||
         !doc.cues.length}
-      onclick={() => void workspace.run('resync')}>{t('resync')}</button
+      onclick={() => void workspace.run('resync')}
     >
+      {t('resync')}
+    </button>
     <button
       disabled={!status.loaded ||
         workspace.busy ||
@@ -281,12 +310,14 @@
       onclick={() =>
         void workspace.run(
           sceneState.running ? 'cancelSceneScan' : 'scanScenes',
-        )}>{t(sceneState.running ? 'cancelScan' : 'scan')}</button
+        )}
     >
-    <label
-      ><input type="checkbox" bind:checked={showScenes} />
-      {t('showScenes')}</label
-    >
+      {t(sceneState.running ? 'cancelScan' : 'scan')}
+    </button>
+    <label>
+      <input type="checkbox" bind:checked={showScenes} />
+      {t('showScenes')}
+    </label>
   {/if}
 </header>
 

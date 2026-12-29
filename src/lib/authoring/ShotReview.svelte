@@ -66,8 +66,9 @@
       <button
         disabled={!status.loaded || pending}
         onclick={() => void sample(when)}
-        >{[t('shotFirst'), t('shotMiddle'), t('shotLast')][i]} · {when} ms</button
       >
+        {[t('shotFirst'), t('shotMiddle'), t('shotLast')][i]} · {when} ms
+      </button>
     {/each}
     {#if visibleCuts.length}
       <select

@@ -90,14 +90,16 @@
           disabled={projection.offset === 0}
           onclick={() =>
             (quality.selectedOffset = Math.max(0, projection.offset - 200))}
-          >{t('previous')}</button
         >
+          {t('previous')}
+        </button>
         <button
           disabled={projection.offset + projection.issues.length >=
             projection.count}
           onclick={() => (quality.selectedOffset = projection.offset + 200)}
-          >{t('next')}</button
         >
+          {t('next')}
+        </button>
       {/if}
     {:else}<p title={quality.detail || undefined}>
         {quality.error || t('updating')}

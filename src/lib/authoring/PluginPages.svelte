@@ -58,19 +58,22 @@
       <button
         disabled={disabled || offset === 0}
         onclick={() => turnPage(text ? 0 : Math.max(0, offset - 50))}
-        >{t(labels[kind][0])}</button
       >
-      <span
-        >{t(text ? 'byteRange' : 'page', {
+        {t(labels[kind][0])}
+      </button>
+      <span>
+        {t(text ? 'byteRange' : 'page', {
           first: offset + 1,
           last: offset + shown,
           total,
-        })}</span
-      >
+        })}
+      </span>
       <button
         disabled={disabled || offset + shown >= total}
-        onclick={() => turnPage(offset + shown)}>{t(labels[kind][1])}</button
+        onclick={() => turnPage(offset + shown)}
       >
+        {t(labels[kind][1])}
+      </button>
     </div>
   {/if}
   <div

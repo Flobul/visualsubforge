@@ -139,8 +139,9 @@
       composer?.kind === 'post' &&
       composer.target === anchor}
   >
-    {#if threads.length}<span>{t('count', { count: threads.length })}</span
-      >{/if}
+    {#if threads.length}<span>
+        {t('count', { count: threads.length })}
+      </span>{/if}
     <button
       class:unsent={review.drafts.has(anchor)}
       title={review.drafts.has(anchor) ? t('resumeComment') : undefined}
@@ -148,8 +149,8 @@
       onclick={(e) =>
         openForm(e.currentTarget, { kind: 'post', target: anchor })}
     >
-      {@render bubble()}{t('comment')}</button
-    >
+      {@render bubble()}{t('comment')}
+    </button>
   </div>
   {#if composer?.kind === 'post' && composer.target === anchor}
     {@render form(composer)}
@@ -180,8 +181,9 @@
         <button
           onclick={() =>
             void send({ kind: 'delete', threadId: thread.id, messageId: m.id })}
-          >{t('delete')}</button
         >
+          {t('delete')}
+        </button>
       {/if}
     {/each}
     <button
@@ -189,8 +191,9 @@
       title={review.drafts.has(thread.id) ? t('resumeReply') : undefined}
       onclick={(e) =>
         openForm(e.currentTarget, { kind: 'reply', target: thread.id })}
-      >{t('reply')}</button
     >
+      {t('reply')}
+    </button>
     <button
       onclick={(e) => {
         if (!review.name()) {
@@ -204,8 +207,10 @@
           event: status,
           text: null,
         });
-      }}>{t(status)}</button
+      }}
     >
+      {t(status)}
+    </button>
     {#if composer && composer.target === thread.id}
       {@render form(composer)}
     {/if}
@@ -286,8 +291,9 @@
         data-variant="primary"
         disabled={(writing && !draft?.text.trim()) ||
           (!review.name() && !name.trim())}
-        >{writing ? t('post') : action}</button
       >
+        {writing ? t('post') : action}
+      </button>
       <button
         type="button"
         data-variant="quiet"
@@ -295,8 +301,10 @@
         onclick={() => {
           if (writing) review.drafts.delete(intent.target);
           void dismiss();
-        }}>{t(draft ? 'discard' : 'cancel')}</button
+        }}
       >
+        {t(draft ? 'discard' : 'cancel')}
+      </button>
     </div>
   </form>
 {/snippet}

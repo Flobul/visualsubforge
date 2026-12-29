@@ -54,8 +54,10 @@
       title={hint}
       disabled={disabled || readonly || frameRate === null}
       onmousedown={(event) => event.preventDefault()}
-      onclick={() => nudge(-1)}>−</button
+      onclick={() => nudge(-1)}
     >
+      −
+    </button>
     <input
       aria-label={t(edge === 'start' ? 'cueStart' : 'cueEnd')}
       bind:value
@@ -72,8 +74,10 @@
       title={hint}
       disabled={disabled || readonly || frameRate === null}
       onmousedown={(event) => event.preventDefault()}
-      onclick={() => nudge(1)}>+</button
+      onclick={() => nudge(1)}
     >
+      +
+    </button>
   </span>
 </label>
 

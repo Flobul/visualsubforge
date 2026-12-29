@@ -52,13 +52,13 @@
     {/if}
   {:else if progress}
     <div class="progress" class:complete={!remaining}>
-      <strong
-        >{t('checked', {
+      <strong>
+        {t('checked', {
           count: progress.total,
           checked: number.format(progress.checked),
           total: number.format(progress.total),
-        })}</strong
-      >
+        })}
+      </strong>
       <progress
         aria-label={t('progress')}
         value={progress.checked}
@@ -83,26 +83,28 @@
       {/key}
       {#if remaining > pageSize}
         <div class="pages">
-          <button disabled={!uncheckedPage} onclick={() => uncheckedPage--}
-            >{t('previous')}</button
-          >
+          <button disabled={!uncheckedPage} onclick={() => uncheckedPage--}>
+            {t('previous')}
+          </button>
           <button
             disabled={(uncheckedPage + 1) * pageSize >= remaining}
-            onclick={() => uncheckedPage++}>{t('next')}</button
+            onclick={() => uncheckedPage++}
           >
+            {t('next')}
+          </button>
         </div>
       {/if}
     {/if}
     {#if prompt.kind === 'report'}
-      <label class="readable"
-        ><input type="checkbox" bind:checked={readable} />{t('readable')}</label
-      >
+      <label class="readable">
+        <input type="checkbox" bind:checked={readable} />{t('readable')}
+      </label>
       {#if prompt.hasReference}
-        <label class="readable"
-          ><input type="checkbox" bind:checked={includeReference} />{t(
+        <label class="readable">
+          <input type="checkbox" bind:checked={includeReference} />{t(
             'includeReference',
-          )}</label
-        >
+          )}
+        </label>
       {/if}
     {/if}
     <div class="disclosure">
@@ -112,8 +114,8 @@
         </p>
         {#if prompt.dirty}<p>{t('dirty')}</p>{/if}
         {#if !prompt.author}
-          <label class="name"
-            >{t('name')}
+          <label class="name">
+            {t('name')}
             {#if !readable}<input
                 maxlength="100"
                 bind:value={exportName}
@@ -135,8 +137,10 @@
       <button
         disabled={!!mismatch}
         title={disabledReason}
-        onclick={() => onchoose('theirs')}>{t('theirs')}</button
+        onclick={() => onchoose('theirs')}
       >
+        {t('theirs')}
+      </button>
       <button onclick={() => onchoose('mine')}>{t('mine')}</button>
     {:else}
       <button
@@ -146,15 +150,17 @@
             kind: readable ? 'readable' : 'export',
             author: prompt.author || exportName.trim(),
             ...(includeReference && { includeReference }),
-          })}>{t(remaining ? 'anyway' : 'continue')}</button
+          })}
       >
+        {t(remaining ? 'anyway' : 'continue')}
+      </button>
       {#if remaining}
-        <button onclick={() => onchoose('review')}
-          >{t('review', {
+        <button onclick={() => onchoose('review')}>
+          {t('review', {
             count: remaining,
             total: number.format(remaining),
-          })}</button
-        >
+          })}
+        </button>
       {/if}
     {/if}
   {/snippet}

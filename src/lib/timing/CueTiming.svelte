@@ -205,8 +205,10 @@
         onblur={(e) => {
           // Focusing the other handle blurs this one after its gesture began.
           if (gesture?.element === e.currentTarget) finish(false);
-        }}><span class="grip"></span></button
+        }}
       >
+        <span class="grip"></span>
+      </button>
     {/if}
   {/each}
 </div>
