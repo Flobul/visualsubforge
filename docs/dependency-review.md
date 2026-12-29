@@ -277,7 +277,7 @@ lockfile inputs, including Android-only entries that desktop packages omit.
 | log | 0.4.35 | MIT OR Apache-2.0 | Debug-level failure diagnostics |
 | open | 5.4.5 | MIT | User-initiated OS browser launch |
 | openssl-probe | 0.2.2 | MIT OR Apache-2.0 | Locates existing CA files on Linux; contains no OpenSSL linkage |
-| reqwest | 0.13.5 | MIT OR Apache-2.0 | Fixed-origin, timeout-bounded HTTP request |
+| reqwest | 0.13.6 | MIT OR Apache-2.0 | Fixed-origin, timeout-bounded HTTP request |
 | ring | 0.17.14 | Apache-2.0 AND ISC | Rustls cryptographic provider |
 | rustls | 0.23.49 | Apache-2.0 OR ISC OR MIT | TLS implementation and ring provider selection |
 | rustls-native-certs | 0.8.5 | Apache-2.0 OR ISC OR MIT | Platform trust, cryptography or HTTP/TLS transport dependency |
@@ -292,7 +292,7 @@ lockfile inputs, including Android-only entries that desktop packages omit.
 | simd_cesu8 | 1.2.0 | Apache-2.0 OR MIT | Platform trust, cryptography or HTTP/TLS transport dependency |
 | simdutf8 | 0.1.5 | MIT OR Apache-2.0 | Platform trust, cryptography or HTTP/TLS transport dependency |
 | subtle | 2.6.1 | BSD-3-Clause | Platform trust, cryptography or HTTP/TLS transport dependency |
-| tokio | 1.55.0 | MIT | Cancelable asynchronous request |
+| tokio | 1.55.1 | MIT | Cancelable asynchronous request |
 | tokio-rustls | 0.26.6 | MIT OR Apache-2.0 | Platform trust, cryptography or HTTP/TLS transport dependency |
 | tokio-util | 0.7.20 | MIT | Cancellation tokens |
 | untrusted | 0.9.0 | ISC | Platform trust, cryptography or HTTP/TLS transport dependency |

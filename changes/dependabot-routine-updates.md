@@ -1,1 +1,1 @@
-Internal: Take the monthly Cargo and npm updates with Node 24.24.0, keeping Finder tags on save with the new rustix release.
+Internal: Update Node to 26.15.1, Rust to 1.101.0, GitHub Actions and the Cargo and npm dependencies, keeping Finder tags on save with the new rustix release.
