@@ -62,7 +62,7 @@ jobs:
       - run: cargo test --locked -p vsf-application --test resync_ffmpeg -- --ignored --nocapture --test-threads=1
       - name: Evaluate synthetic resync ground truth
         run: cargo run --locked -p media-analysis --example resync-evaluate > tests/fixtures/generated/resync/evaluation.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: resync-experiment-results
@@ -105,7 +105,7 @@ jobs:
       - name: Verify Windows package network isolation and restoration
         if: runner.os == 'Windows'
         run: ./tests/release/windows-offline.ps1 -ControlOnly -Output "$env:RUNNER_TEMP/network-control"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() && runner.os == 'Windows' }}
         with:
           name: windows-network-control
@@ -142,7 +142,7 @@ jobs:
       - run: cargo clippy --locked -p vsf-application -p vsf-cli --all-targets -- -D warnings
       - name: Inspect headless runtime dependencies
         run: cargo tree --locked -p vsf-cli --edges normal
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: headless-fixture-truth-${{ matrix.os }}
@@ -179,7 +179,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:browser -- --global-timeout=1800000 --project=${{ matrix.browser }} --shard=${{ matrix.shard }}/${{ matrix.total }}
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: browser-workflow-results-${{ matrix.browser }}-${{ matrix.shard }}
@@ -364,7 +364,7 @@ jobs:
             print("Accessibility", AXIsProcessTrusted())
             print("Screen capture", CGPreflightScreenCaptureAccess())
           ' | tee test-results/desktop-menu/permissions.txt
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: desktop-workflow-results-${{ matrix.os }}

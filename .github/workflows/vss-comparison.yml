@@ -33,7 +33,7 @@ jobs:
           git -C pack -c core.autocrlf=false checkout --detach FETCH_HEAD
       - name: Verify script inventory and repeat all selected-text and timing cases
         run: python scripts/vss-reference.py capture target/release/vsf pack/jsplugin ${{ matrix.os }}.json --selected
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vsf-pack-${{ matrix.os }}
           path: ${{ matrix.os }}.json

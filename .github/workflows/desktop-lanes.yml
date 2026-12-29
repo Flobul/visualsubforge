@@ -76,7 +76,7 @@ jobs:
           GDK_BACKEND: x11
           FLOW: ${{ matrix.flag }}
         run: xvfb-run -a -s '-screen 0 1280x800x24 -nolisten tcp' dbus-run-session -- npm run test:desktop -- "--$FLOW"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: desktop-${{ matrix.flag }}-ubuntu-24.04-${{ github.run_attempt }}
@@ -163,7 +163,7 @@ jobs:
       - name: Inspect the Windows app under the package network control
         if: runner.os == 'Windows'
         run: ./tests/release/windows-offline.ps1 -Desktop "$env:RUNNER_TEMP/preview/VisualSubForge" -Output "$env:RUNNER_TEMP/control"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: packaged-startup-${{ runner.os }}-${{ github.run_attempt }}
