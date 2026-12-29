@@ -86,7 +86,7 @@ jobs:
           Copy-Item "$env:RUNNER_TEMP/candidate/VisualSubForge/native-runtime.json" "$env:RUNNER_TEMP/candidate/assembly-receipt.json"
       # The original unload hazard modifies libc++'s process-wide terminate
       # handler. An MSVC-linked probe would observe a different runtime.
-      - uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e # v2
+      - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
         with:
           msystem: CLANG64
           update: true

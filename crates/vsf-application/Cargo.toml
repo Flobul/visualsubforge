@@ -7,7 +7,7 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
-base64 = "0.22.1"
+base64 = "0.23.1"
 caseless = "=0.2.2"
 media-analysis = { path = "../media-analysis" }
 regex = "=1.13.1"

@@ -5093,7 +5093,7 @@ version = "0.0.0"
 dependencies = [
  "arboard",
  "ashpd",
- "base64 0.22.1",
+ "base64 0.23.1",
  "cc",
  "fontdb",
  "futures-util",
@@ -5142,7 +5142,7 @@ dependencies = [
 name = "vsf-application"
 version = "0.0.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "caseless",
  "chardetng",
  "encoding_rs",
