@@ -76,7 +76,7 @@ jobs:
           python scripts/resync-fixtures.py
           cd tests/fixtures/generated/resync
           sha256sum source.mkv offset.mkv speed-ads.mkv > SHA256SUMS
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: macos-resync-inputs
           path: |
@@ -227,7 +227,7 @@ jobs:
           tar -czf "$RUNNER_TEMP/artifacts/native-sources.tar.gz" -C "$RUNNER_TEMP/native-sources" .
           cd "$RUNNER_TEMP/artifacts"
           shasum -a 256 ./*.zip ./*.dmg application-sources.tar.gz native-sources.tar.gz macos-player-init > SHA256SUMS
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: macos-unsigned-${{ matrix.arch }}
           path: ${{ runner.temp }}/artifacts/
@@ -235,7 +235,7 @@ jobs:
           retention-days: 14
       # Meson's raw logs include the inherited environment. Upload only the
       # sanitized receipt/commands and the explicitly scoped CLI check.
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: macos-package-evidence-${{ matrix.arch }}
@@ -324,7 +324,7 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
         run: |
           "$RUNNER_TEMP/dmg-venv/bin/python" scripts/sign-macos.py --app "$RUNNER_TEMP/signing-input/expanded/VisualSubForge.app" --receipt "$RUNNER_TEMP/signing-input/assembly-receipt.json" --startup-probe "$RUNNER_TEMP/signing-probe" --output "$RUNNER_TEMP/signed"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: macos-notarized-${{ matrix.arch }}
           path: |
@@ -333,7 +333,7 @@ jobs:
             ${{ runner.temp }}/signed/signing-receipt.json
           if-no-files-found: error
           retention-days: 14
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: macos-signing-evidence-${{ matrix.arch }}
