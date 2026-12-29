@@ -44,7 +44,7 @@ preserves the release identity without Git.
 
 - GNU Make 3.81 or newer and Bash. On Windows use MSYS2's `make`, not `nmake`.
 - Rustup (the repository selects Rust 1.98.1).
-- Node 24.21.0 with npm 11.19.0. With POSIX nvm, run `nvm install && nvm use`.
+- Node 24.24.0 with npm 11.21.3. With POSIX nvm, run `nvm install && nvm use`.
 - Native Python 3.11 or newer; validation uses 3.14.7. Use `PYTHON=python` if that
   is its command name. Python remains required by the existing SDK/package helpers;
   Make owns dependency ordering, app profiles, packaging and installation.
