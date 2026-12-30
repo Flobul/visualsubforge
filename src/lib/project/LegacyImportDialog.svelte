@@ -173,7 +173,7 @@
           </article>
         {/each}
         {#if report.subtitleFormat}
-          {@const format = report.subtitleFormat.toUpperCase()}
+          {const format = $derived(report.subtitleFormat.toUpperCase())}
           <p>
             {report.cueCount === null
               ? format

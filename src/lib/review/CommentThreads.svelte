@@ -143,9 +143,8 @@
         {t('count', { count: threads.length })}
       </span>{/if}
     <button
-      class:unsent={review.drafts.has(anchor)}
+      class={['comment-action', { unsent: review.drafts.has(anchor) }]}
       title={review.drafts.has(anchor) ? t('resumeComment') : undefined}
-      class="comment-action"
       onclick={(e) =>
         openForm(e.currentTarget, { kind: 'post', target: anchor })}
     >
@@ -157,10 +156,10 @@
   {/if}
 {/if}
 {#each threads as thread (thread.id)}
-  {@const status = resolved(thread) ? 'reopen' : 'resolve'}
+  {const status = $derived(resolved(thread) ? 'reopen' : 'resolve')}
   <section
     aria-label={t('thread')}
-    class:current={review.currentThread === thread.id}
+    class={{ current: review.currentThread === thread.id }}
   >
     <strong>{status === 'reopen' ? t('resolved') : t('open')}</strong>
     {#if error && failedThread === thread.id}
@@ -187,7 +186,7 @@
       {/if}
     {/each}
     <button
-      class:unsent={review.drafts.has(thread.id)}
+      class={{ unsent: review.drafts.has(thread.id) }}
       title={review.drafts.has(thread.id) ? t('resumeReply') : undefined}
       onclick={(e) =>
         openForm(e.currentTarget, { kind: 'reply', target: thread.id })}
@@ -233,16 +232,20 @@
   </svg>
 {/snippet}
 {#snippet form(intent: Intent)}
-  {@const writing = intent.kind === 'post' || intent.kind === 'reply'}
-  {@const label = t(intent.kind === 'post' ? 'commentField' : 'replyField')}
-  {@const cue = change?.revised[0] ?? change?.original[0]}
-  {@const description = cue
-    ? t(intent.kind === 'post' ? 'commentOn' : 'replyOn', {
-        number: cue.source_index + 1,
-      })
-    : t('detached')}
-  {@const action = t(
-    intent.kind === 'resolve' ? 'resolveThread' : 'reopenThread',
+  {const writing = $derived(intent.kind === 'post' || intent.kind === 'reply')}
+  {const label = $derived(
+    t(intent.kind === 'post' ? 'commentField' : 'replyField'),
+  )}
+  {const cue = $derived(change?.revised[0] ?? change?.original[0])}
+  {const description = $derived(
+    cue
+      ? t(intent.kind === 'post' ? 'commentOn' : 'replyOn', {
+          number: cue.source_index + 1,
+        })
+      : t('detached'),
+  )}
+  {const action = $derived(
+    t(intent.kind === 'resolve' ? 'resolveThread' : 'reopenThread'),
   )}
   <form
     bind:this={activeForm}
@@ -280,7 +283,7 @@
           review.writeDraft(intent.target, description, e.currentTarget.value)}
       ></textarea>
     {/if}
-    <div class="actions" class:status={!writing}>
+    <div class={['actions', { status: !writing }]}>
       {#if error}
         <span role="alert" title={error}>{error}</span>
       {:else if !review.name()}

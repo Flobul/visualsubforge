@@ -12,8 +12,10 @@
 </script>
 
 {#if owner.content}
-  {@const description = owner.description(owner.content.id)}
-  {@const reason = unavailable(owner.content.id, context, interfaceText())}
+  {const description = $derived(owner.description(owner.content.id))}
+  {const reason = $derived(
+    unavailable(owner.content.id, context, interfaceText()),
+  )}
   <div
     role="tooltip"
     id="workspace-tooltip"

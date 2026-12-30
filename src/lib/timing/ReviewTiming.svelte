@@ -323,12 +323,14 @@
     <div class="rules" role="group" aria-label={t('rules')}>
       <p>{t('rulesHelp')}</p>
       {#each familyKeys as family (family)}
-        {@const protectedCount = result
-          ? t('protected', {
-              before: result.before[family],
-              after: result.before[family],
-            })
-          : ''}
+        {const protectedCount = $derived(
+          result
+            ? t('protected', {
+                before: result.before[family],
+                after: result.before[family],
+              })
+            : '',
+        )}
         <label>
           <input
             type="checkbox"
@@ -414,8 +416,8 @@
             {t('empty')}
           </p>{/if}
         {#each result.rows as row (row.cueIndex)}
-          {@const expanded = choices.openRows.includes(row.cueIndex)}
-          {@const timecodesId = reviewId + '-timecodes-' + row.cueId}
+          {const expanded = $derived(choices.openRows.includes(row.cueIndex))}
+          {const timecodesId = $derived(reviewId + '-timecodes-' + row.cueId)}
           <div
             class="change"
             data-anchor={'change-' + row.cueId}
@@ -475,7 +477,7 @@
             <!-- eslint-disable svelte/no-useless-mustaches -- A literal interpolation preserves both spaces across Svelte whitespace trimming. -->
             <small class="effect number">
               {#each row.unit.effectsText as effect, index (index)}{#if index}{' · '}{/if}<span
-                  class:warning={effect.warning}
+                  class={{ warning: effect.warning }}
                 >
                   {effect.text}
                 </span>{/each}
@@ -483,7 +485,7 @@
             <!-- eslint-enable svelte/no-useless-mustaches -->
             <small id={timecodesId} hidden={!expanded} class="times number">
               {#each row.timecodes as line, index (index)}
-                {@const endpoint = row.unit.endpoints[index]}
+                {const endpoint = $derived(row.unit.endpoints[index])}
                 <span>
                   {row.unit.endpoints.length > 1 && endpoint
                     ? t('line', { number: endpoint.index + 1, line })

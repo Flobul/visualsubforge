@@ -236,13 +236,14 @@
     {#if current && timing}
       <div class="sample" aria-label={t('lyricPreview')} role="group">
         {#each parts as part, i (i)}
-          {@const start = times[i]!.start}
-          {@const percent =
+          {const start = $derived(times[i]!.start)}
+          {const percent = $derived(
             clock < start
               ? 0
               : part.sweep && part.cs
                 ? Math.min(100, ((clock - start) * 100) / part.cs)
-                : 100}
+                : 100,
+          )}
           <span style:--filled={percent + '%'}>{part.text}</span>{/each}
       </div>
       <div class="scrub">
@@ -267,7 +268,7 @@
           {playing ? t('lyricStop') : t('lyricLoop')}
         </button>
         <button aria-disabled={!canTap} onclick={tap}>{t('lyricTap')}</button>
-        <strong class:warning={total !== duration}>
+        <strong class={{ warning: total !== duration }}>
           {total * 10} / {duration * 10} ms · {total === duration
             ? t('lyricFits')
             : total > duration

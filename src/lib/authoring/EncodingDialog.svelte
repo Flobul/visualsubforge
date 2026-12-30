@@ -111,7 +111,7 @@
     {/if}
     <div class="samples" aria-busy={!samples.length && !problem}>
       {#each samples as sample (sample.codec)}
-        <label class:chosen={selected === sample.codec}>
+        <label class={{ chosen: selected === sample.codec }}>
           <span>
             <input
               type="radio"
@@ -149,10 +149,10 @@
         (!same && original.requiresSaveAs)}
       onclick={() => void apply(false)}
     >
-      <span class:hidden={!same} aria-hidden={!same}>
+      <span class={{ hidden: !same }} aria-hidden={!same}>
         {t('encodingConfirm')}
       </span>
-      <span class:hidden={same} aria-hidden={same}>
+      <span class={{ hidden: same }} aria-hidden={same}>
         {original.dirty ? t('encodingBackupAction') : t('encodingOpen')}
       </span>
     </button>

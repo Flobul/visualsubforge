@@ -50,8 +50,7 @@
 <div>
   {#if paged}
     <div
-      class="toolbar pager"
-      class:changes={kind === 'changes'}
+      class={['toolbar pager', { changes: kind === 'changes' }]}
       bind:this={pager}
       bind:offsetHeight={pagerHeight}
     >

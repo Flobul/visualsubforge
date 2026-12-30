@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import { interfaceText } from '../i18n/interface.svelte';
   import ReferenceEncoding from './ReferenceEncoding.svelte';
   import { onMount } from 'svelte';
@@ -157,7 +158,7 @@
       {t('intro')}
     </p>
   {:else if options}
-    {@const reading = reference.decoding}
+    {const reading = $derived(reference.decoding)}
     <div class="settings">
       <p>{t('encodingLabel', { codec: reading.codec.toUpperCase() })}</p>
       {#if reference.format !== 'vtt' && !['ascii', 'bom'].includes(reading.evidence)}
@@ -245,13 +246,15 @@
           class="reference-rows"
           role="group"
           aria-label={t('list')}
-          use:restoreScroll
+          {@attach fromAction(restoreScroll)}
           onscroll={(event) =>
             (session.scrollTop = event.currentTarget.scrollTop)}
         >
           {#each session.page.rows as row (row.index)}
-            {@const text = session.raw ? row.raw : (row.reading ?? row.raw)}
-            {@const selected = session.selected === row.index}
+            {const text = $derived(
+              session.raw ? row.raw : (row.reading ?? row.raw),
+            )}
+            {const selected = $derived(session.selected === row.index)}
             <button
               aria-pressed={selected}
               {disabled}
@@ -265,7 +268,7 @@
               </span>
             </button>
             {#if selected && session.page.selected?.index === row.index}
-              {@const detail = session.page.selected}
+              {const detail = $derived(session.page.selected)}
               <section aria-label={t('selected')}>
                 <h3>{t('cue', { number: detail.index + 1 })}</h3>
                 {#if detail.warning}<p>{warningText(detail.warning)}</p>{/if}

@@ -46,7 +46,7 @@
   <p>{t('saved')}</p>
   <ol>
     {#each columns as column, index (column.id)}
-      {@const label = t(`col_${column.id}`)}
+      {const label = $derived(t(`col_${column.id}`))}
       <li
         draggable={column.id !== 'issue'}
         data-column={column.id}

@@ -274,9 +274,13 @@
   {/snippet}
   {#if !view.reviewingFixes && view.reviewTab === 'statistics'}{@render controls()}{/if}
   <div
-    class="body"
-    class:document-panel={view.reviewTab === 'changes' ||
-      view.reviewTab === 'statistics'}
+    class={[
+      'body',
+      {
+        'document-panel':
+          view.reviewTab === 'changes' || view.reviewTab === 'statistics',
+      },
+    ]}
   >
     {#if view.reviewTab === 'issues'}
       <div class="issue-browser" hidden={view.reviewingFixes}>

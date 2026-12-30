@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import { interfaceText } from '../i18n/interface.svelte';
   const t = $derived(interfaceText().getFixedT(null, 'playback'));
   import CueOperationsBar from '../cues/CueOperationsBar.svelte';
@@ -87,7 +88,7 @@
   pressed?: boolean,
   reserved: string[] = [],
 )}
-  {@const reason = unavailable(action, context, interfaceText())}
+  {const reason = $derived(unavailable(action, context, interfaceText()))}
   <Tooltip {action}>
     <button
       style:min-width={`${width}px`}
@@ -114,7 +115,10 @@
 <div class="transport">
   <div
     class="strip"
-    use:measurePaneControl={(height) => (layout.transportHeight = height)}
+    {@attach fromAction(
+      measurePaneControl,
+      () => (height) => (layout.transportHeight = height),
+    )}
   >
     <div class="controls" role="group" aria-label={t('playback')}>
       {@render control('play', playLabel, 56, undefined, [

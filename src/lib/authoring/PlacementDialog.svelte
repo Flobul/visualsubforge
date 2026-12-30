@@ -219,7 +219,7 @@
       onchange={(event) => void load(Number(event.currentTarget.value))}
     >
       {#each stack.slice(page, page + 100) as i (i)}
-        {@const cue = target.cues[i]!}
+        {const cue = $derived(target.cues[i]!)}
         <option value={i}>
           #{i + 1}
           {cue.style ?? ''} · {cue.text.slice(0, 72)}{outside && i === original
@@ -276,7 +276,7 @@
                     aspect = el.naturalWidth / el.naturalHeight;
                   }}
                   onerror={() => (aspect = null)}
-                  class:unavailable={!aspect}
+                  class={{ unavailable: !aspect }}
                 />{/if}
               {#if safe}<span class="safe"></span>{/if}
               {#if snap}<span

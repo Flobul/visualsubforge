@@ -155,7 +155,7 @@
       <OlderSceneScan />
     </p>
     {#if summary.languageCoverage.enabled}
-      {@const coverage = summary.languageCoverage}
+      {const coverage = $derived(summary.languageCoverage)}
       <p class="notice">
         {t('language')} · {text.t('findings:checked', {
           count: coverage.checkedWords,
@@ -192,7 +192,9 @@
               <span>{t('mean', { value: number(value.mean) })}</span>
             </th>
             {#each ['minimum', 'maximum'] as edge (edge)}
-              {@const cue = edge === 'minimum' ? value.minimum : value.maximum}
+              {const cue = $derived(
+                edge === 'minimum' ? value.minimum : value.maximum,
+              )}
               <td>
                 {#if cue}
                   <button
@@ -318,7 +320,7 @@
         </button>
         <span class="page-status" aria-live="polite">
           <span
-            class:hidden={session.pageFailure !== null}
+            class={{ hidden: session.pageFailure !== null }}
             aria-hidden={session.pageFailure !== null}
           >
             {text.t('findings:page', {
@@ -328,8 +330,7 @@
             })}
           </span>
           <span
-            class="page-error"
-            class:hidden={session.pageFailure === null}
+            class={['page-error', { hidden: session.pageFailure === null }]}
             aria-hidden={session.pageFailure === null}
             title={session.pageFailure || undefined}
           >
@@ -354,7 +355,7 @@
       aria-label={t('list')}
     >
       {#each view?.findings ?? [] as finding, index (`${view?.id}/${view?.offset}/${index}`)}
-        {@const key = finding.cueId + '-' + finding.rule + '-' + index}
+        {const key = $derived(finding.cueId + '-' + finding.rule + '-' + index)}
         <div class="finding">
           <button
             disabled={session.pending}

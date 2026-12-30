@@ -62,7 +62,7 @@
 
 <footer>
   {#if markersDirty}<span>{t('unsavedScenes')}</span>{/if}
-  <span class="activity-slot" class:visible={workspace.activity.visible}>
+  <span class={['activity-slot', { visible: workspace.activity.visible }]}>
     <span class="spinner" aria-hidden="true"></span>
   </span>
   {#if extraction?.result && extraction.result.generation === documentGeneration}
@@ -99,8 +99,10 @@
     </button>
   {/if}
   <span
-    class="message"
-    class:check-error={!!qualityError && !workspace.activity.visible}
+    class={[
+      'message',
+      { 'check-error': !!qualityError && !workspace.activity.visible },
+    ]}
     role="status"
     title={detail || undefined}
   >

@@ -187,7 +187,7 @@
   </header>
   <div class="body">
     {#if view && draft?.start && proposal}
-      {@const [w, h] = view.canvas}
+      {const [w, h] = $derived(view.canvas)}
       <form oninput={update} onsubmit={(e) => e.preventDefault()}>
         <fieldset disabled={applying || stale}>
           <strong>{w} × {h} · {t('placeLayer')} {view.layer}</strong>
@@ -346,9 +346,9 @@
           end={main.endMs}
         >
           {#snippet overlay(ms)}
-            {@const [x, y] = locationAt(main, proposal, ms)}
-            {@const m = proposal.motion}
-            {@const a = proposal.anchor - 1}
+            {const [x, y] = $derived(locationAt(main, proposal, ms))}
+            {const m = $derived(proposal.motion)}
+            {const a = $derived(proposal.anchor - 1)}
             <div class="overlay" style:clip-path={clipping(m.clip, [w, h])}>
               <span
                 style:left={(x / w) * 100 + '%'}
@@ -402,13 +402,16 @@
           <strong>{t('motionStack')}</strong>
           <p>{t('motionLink')}</p>
           {#each neighbors as other, i (other.id)}
-            {@const info = nearby[i]}
-            {@const linkable =
+            {const info = $derived(nearby[i])}
+            {const linkable = $derived(
               info?.motion.start &&
-              view.motion.start &&
-              other.startMs === main.startMs &&
-              other.endMs === main.endMs}
-            <label class="stack" class:warning={!info || conflicts[i] != null}>
+                view.motion.start &&
+                other.startMs === main.startMs &&
+                other.endMs === main.endMs,
+            )}
+            <label
+              class={['stack', { warning: !info || conflicts[i] != null }]}
+            >
               <input
                 type="checkbox"
                 disabled={!linkable ||

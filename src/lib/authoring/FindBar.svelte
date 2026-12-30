@@ -247,7 +247,7 @@
     </label>
     <span
       role="status"
-      class:failed={!!error || !!subtitles.editError}
+      class={{ failed: !!error || !!subtitles.editError }}
       title={error || subtitles.editError || status || undefined}
     >
       {status}

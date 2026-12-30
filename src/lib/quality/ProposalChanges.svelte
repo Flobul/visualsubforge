@@ -36,7 +36,7 @@
          or excluded neighbours. Only the actual field edits belong here. -->
   {/if}
   {#each proposal.changes.slice(start, start + limit) as change (change.cueId)}
-    {@const { cueId, before, after } = change}
+    {const { cueId, before, after } = $derived(change)}
     <div class="diff">
       <button
         data-nav-key={'preview-' + proposal.id + '-' + cueId}

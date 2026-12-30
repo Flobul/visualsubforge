@@ -361,8 +361,8 @@
       </div>
       <p>{t('releaseHint', { pattern: '{episode}' })}</p>
       {#each recipe.files as file, i (i)}
-        {@const name = t('releaseVariant', { index: i + 1 })}
-        <div class="file" class:enabled={file.enabled}>
+        {const name = $derived(t('releaseVariant', { index: i + 1 }))}
+        <div class={['file', { enabled: file.enabled }]}>
           <input
             type="checkbox"
             aria-label={name}
@@ -402,7 +402,7 @@
       tabindex="-1"
     >
       {#each written as result (result.index)}
-        <p class:problem={!!result.error} class:success={!result.error}>
+        <p class={{ problem: !!result.error, success: !result.error }}>
           {result.name} · {result.error
             ? explain(result.error)
             : t('releaseWritten')}
@@ -417,8 +417,11 @@
           </p>{/if}
         {#each report.files as file (file.index)}
           <article
-            class:blocked={file.errors.length ||
-              file.issues.some((i) => i.severity === 'blocked')}
+            class={{
+              blocked:
+                file.errors.length ||
+                file.issues.some((i) => i.severity === 'blocked'),
+            }}
           >
             <h3>{file.name}</h3>
             <small>
@@ -432,7 +435,7 @@
                 {explain(error)}
               </p>{/each}
             {#if file.existing}
-              {@const id = file.existing}
+              {const id = $derived(file.existing)}
               <p>{file.path}</p>
               <button
                 disabled={!!busy || stale}
@@ -456,7 +459,7 @@
               </button>
             {/if}
             {#if file.proposal}
-              {@const change = file.proposal}
+              {const change = $derived(file.proposal)}
               <p>#{change.cueId} · {change.before}</p>
               <label>
                 {t('releaseChange', { text: change.original })}
@@ -519,7 +522,7 @@
                   {t('releaseDetails', { total: file.issues.length })}
                 </summary>
                 {#each file.issues as issue (issue.code)}
-                  <p class:problem={issue.severity === 'blocked'}>
+                  <p class={{ problem: issue.severity === 'blocked' }}>
                     {issue.count} × {finding(
                       issue.code,
                       issue.message,
@@ -566,7 +569,9 @@
       )}
     </label>
   {/if}
-  <div role="status" class:problem={stale || report?.blocked}>{status}</div>
+  <div role="status" class={{ problem: stale || report?.blocked }}>
+    {status}
+  </div>
   <footer>
     <button
       disabled={busy === 'write' || busy === 'picker'}

@@ -283,7 +283,7 @@
           </label>
         {/if}
         {#each report.styles as style (style.name)}
-          <div class:warning={style.conflict}>
+          <div class={{ warning: style.conflict }}>
             {style.name} → {style.target} · {style.copied
               ? t('blockCopy')
               : t('blockExisting')}

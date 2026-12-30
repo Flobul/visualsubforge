@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import SubtitleTools from './SubtitleTools.svelte';
   import { interfaceText } from '../i18n/interface.svelte';
   import { getContext } from 'svelte';
@@ -236,7 +237,10 @@
 >
   <div
     class="editorbar"
-    use:measurePaneControl={(height) => onmeasure('bar', height)}
+    {@attach fromAction(
+      measurePaneControl,
+      () => (height) => onmeasure('bar', height),
+    )}
   >
     {#if onmove}<button
         disabled={!workspace.canAct}
@@ -304,12 +308,15 @@
       </button>
     {/if}
     {#if doc.format && subtitles.styled}
-      {@const missingStyle =
+      {const missingStyle = $derived(
         cue &&
-        !doc.format.styles.some((style) => style.name === subtitles.style)}
-      {@const styleLabel = missingStyle
-        ? t('undefinedStyle', { name: subtitles.style })
-        : subtitles.style}
+          !doc.format.styles.some((style) => style.name === subtitles.style),
+      )}
+      {const styleLabel = $derived(
+        missingStyle
+          ? t('undefinedStyle', { name: subtitles.style })
+          : subtitles.style,
+      )}
       <label>
         {t('style')}
         <select
@@ -371,25 +378,28 @@
   </div>
   <div
     bind:this={readout}
-    class="quality-readout"
-    class:with-feedback={!!feedback?.source}
-    use:measurePaneControl={(height) => (qualityHeight = height)}
+    class={['quality-readout', { 'with-feedback': !!feedback?.source }]}
+    {@attach fromAction(
+      measurePaneControl,
+      () => (height) => (qualityHeight = height),
+    )}
   >
     {#if feedback?.source}
-      {@const source = plugin('source', { source: feedback.source })}
-      {@const message =
+      {const source = $derived(plugin('source', { source: feedback.source }))}
+      {const message = $derived(
         feedback.error ||
-        (cue
-          ? feedback.status === undefined
-            ? '…'
-            : feedback.status || plugin('noStatus')
-          : plugin('select'))}
+          (cue
+            ? feedback.status === undefined
+              ? '…'
+              : feedback.status || plugin('noStatus')
+            : plugin('select')),
+      )}
       <div class="live" aria-label={t('liveFeedback')} role="group">
         <strong title={source}>{source}</strong>
         <span title={message}>{message}</span>
         <!-- Keep the retry slot when an error clears so the status and Off button stay put. -->
         <button
-          class:reserved={!feedback.error}
+          class={{ reserved: !feedback.error }}
           disabled={!feedback.error}
           onclick={() => feedback.retry()}
         >
@@ -414,8 +424,7 @@
     />
     {#if showQualityMetrics && cue}
       <div
-        class="metric-slot"
-        class:invalidMetric={!!metricError}
+        class={['metric-slot', { invalidMetric: !!metricError }]}
         aria-busy={pausedMetricStale || updating.showUpdating}
       >
         {#if metricError}<span
@@ -461,7 +470,7 @@
       readonly={busy || editing.discarding || !cue}
       placeholder={t('placeholder')}
       spellcheck="false"
-      class:commit-error={!!subtitles.editError}
+      class={{ 'commit-error': !!subtitles.editError }}
       aria-invalid={!!subtitles.editError}
       aria-describedby={errorId}
       oncompositionstart={() => editing.composition(true)}
@@ -482,7 +491,10 @@
       class="original"
       data-comment-pane
       aria-label={t('original')}
-      use:measurePaneControl={(height) => (originalHeight = height)}
+      {@attach fromAction(
+        measurePaneControl,
+        () => (height) => (originalHeight = height),
+      )}
     >
       {#if review && review.removalCount > 1}
         <nav aria-label={t('removed')} class="removal-nav">
@@ -536,7 +548,10 @@
     </div>{/if}
   <div
     class="editorfooter"
-    use:measurePaneControl={(height) => onmeasure('footer', height)}
+    {@attach fromAction(
+      measurePaneControl,
+      () => (height) => onmeasure('footer', height),
+    )}
   >
     <button
       disabled={!cue || busy || confirming}
@@ -602,9 +617,10 @@
       {t('discard')}
     </button>
     {#if doc.decoding}
-      {@const guess =
+      {const guess = $derived(
         doc.decoding.evidence === 'ambiguous' ||
-        doc.decoding.evidence === 'likely'}
+          doc.decoding.evidence === 'likely',
+      )}
       <button
         class="codec"
         title={t('encodingTitle')}
@@ -619,8 +635,10 @@
       </button>
     {/if}
     <div
-      class="edit-status"
-      class:recovery={(retrying || !!subtitles.editError) && !draftTimeError}
+      class={[
+        'edit-status',
+        { recovery: (retrying || !!subtitles.editError) && !draftTimeError },
+      ]}
     >
       {#if subtitles.editError || retrying}
         <span

@@ -172,12 +172,13 @@
 />
 <div class="timing-layer" bind:this={layer}>
   {#each boundaries as boundary (boundary)}
-    {@const time = boundary === 'start' ? cue.startMs : cue.endMs}
+    {const time = $derived(boundary === 'start' ? cue.startMs : cue.endMs)}
     {#if activeBoundary === boundary || (time / 1000 >= start && time / 1000 <= start + span)}
       <button
-        class="boundary"
-        class:keyboard-only={keyboardOnly}
-        class:end={boundary === 'end'}
+        class={[
+          'boundary',
+          { 'keyboard-only': keyboardOnly, end: boundary === 'end' },
+        ]}
         style:left={`clamp(2px, ${clamp(((time / 1000 - start) / span) * 100, 0, 100)}%, calc(100% - 2px))`}
         aria-label={waveText(boundary, { time: formatTime(time) })}
         aria-disabled={!enabled}

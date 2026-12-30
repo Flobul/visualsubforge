@@ -343,7 +343,7 @@
         {t('selectionClear')}
       </button>
     </div>
-    <p role="status" class:problem={!!problem || stale}>
+    <p role="status" class={{ problem: !!problem || stale }}>
       {stale && !busy ? t('selectionStale') : problem || t('selectionHint')}
     </p>
   </div>

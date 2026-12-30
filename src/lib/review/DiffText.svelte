@@ -15,7 +15,7 @@
   const parts = $derived(diffParts(words, side, singleLine));
 </script>
 
-<span class="diff" class:single={singleLine} lang="">
+<span class={['diff', { single: singleLine }]} lang="">
   {#each parts as part, i (i)}{#if !highlight}{#if side === 'inline' && part.kind !== 'equal'}{part.kind ===
         'removed'
           ? '[−'

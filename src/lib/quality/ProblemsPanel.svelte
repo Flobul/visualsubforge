@@ -570,8 +570,7 @@
 </script>
 
 <section
-  class="problems"
-  class:compact
+  class={['problems', { compact }]}
   bind:clientHeight={height}
   bind:clientWidth={width}
   aria-label={t('region')}
@@ -618,8 +617,7 @@
            transitions between failed, pending and paused. -->
       <div
         role="alert"
-        class="compact-error"
-        class:inactive={!proposalError || toolsOpen}
+        class={['compact-error', { inactive: !proposalError || toolsOpen }]}
       >
         <button
           class="warn"
@@ -647,15 +645,17 @@
       </button>
     {/if}
     {#if ongroups && groupConflict}
-      {@const name = interfaceText().t(
-        groupConflict ? 'issues:conflict' : 'issues:timingGroups',
+      {const name = $derived(
+        interfaceText().t(
+          groupConflict ? 'issues:conflict' : 'issues:timingGroups',
+        ),
       )}
       <button
         onclick={() => ongroups()}
         disabled={disabled || blockFix || !documentLoaded}
         aria-label={name}
         title={name}
-        class:warn={groupConflict}
+        class={{ warn: groupConflict }}
       >
         <span>{interfaceText().t('issues:timingGroups')}</span>
         <svg aria-hidden="true" viewBox="0 0 20 20">
@@ -723,7 +723,7 @@
       </div>
     {/if}
   </header>
-  <div class="tools" class:collapsed={compact && !toolsOpen}>
+  <div class={['tools', { collapsed: compact && !toolsOpen }]}>
     <div class="filters">
       <label>
         <span>{t('rule')}</span>
@@ -920,8 +920,7 @@
     {/if}
   </div>
   <div
-    class="findings"
-    class:covered={compact && toolsOpen}
+    class={['findings', { covered: compact && toolsOpen }]}
     bind:this={findings}
     aria-busy={updating.showUpdating}
   >
@@ -956,7 +955,7 @@
           <strong>{t('previewTitle')}</strong>
           {#if validation}<span> · {t('remaining', validation)}</span>{/if}
           {#if policy && changes.timing}
-            {@const repair = interfaceText().getFixedT(null, 'repair')}
+            {const repair = $derived(interfaceText().getFixedT(null, 'repair'))}
             <p class="policy">
               {repair(policy.priority)} · {repair('starts')}
               {policy.startToleranceMs} ms · {repair('edges')}
@@ -1056,18 +1055,21 @@
     {#if !compact}{@render checkDetails()}{/if}
     {#if view?.profileHash}
       {#each findingRows as { finding, key, plugin, proposals }, index (key)}
-        {@const expanded =
+        {const expanded = $derived(
           followed?.key === key &&
-          followed.generation === view.key.generation &&
-          String(selected) === finding.cueId}
-        {@const label = t('cue', {
-          number: finding.cueIndex + 1,
-          rule:
-            plugin?.source ??
-            (finding.rule && interfaceText().exists(`issues:${finding.rule}`)
-              ? interfaceText().t(`issues:${finding.rule}`)
-              : t('manualReview')),
-        })}
+            followed.generation === view.key.generation &&
+            String(selected) === finding.cueId,
+        )}
+        {const label = $derived(
+          t('cue', {
+            number: finding.cueIndex + 1,
+            rule:
+              plugin?.source ??
+              (finding.rule && interfaceText().exists(`issues:${finding.rule}`)
+                ? interfaceText().t(`issues:${finding.rule}`)
+                : t('manualReview')),
+          }),
+        )}
         <div
           class="finding"
           aria-busy={updating.showUpdating &&
@@ -1152,7 +1154,9 @@
               {/if}
               <ProposalChanges proposal={p} {numbers} {onnavigate} />
               {#if projection.visible.has(p.id)}
-                {@const ids = withDependencies(p.id, projection.visible)}
+                {const ids = $derived(
+                  withDependencies(p.id, projection.visible),
+                )}
                 <button
                   disabled={applying ||
                     !ids.every((id) => batch?.selected.has(id))}
@@ -1162,7 +1166,7 @@
                 </button>
               {/if}
             {/each}
-            {@const manual = manuals.get(finding.cueIndex)}
+            {const manual = $derived(manuals.get(finding.cueIndex))}
             {#if manual && finding.rule && manual.rules.includes(finding.rule)}
               <small>
                 {t(
@@ -1188,10 +1192,12 @@
           {/if}
           {#if plugin}<small>{plugin.message}</small>
           {:else if finding.rule}
-            {@const advice = findingSummary(finding, interfaceText())}
+            {const advice = $derived(findingSummary(finding, interfaceText()))}
             <small>{advice}</small>
             {#if !projection || expanded}
-              {@const reason = explanationText(finding, interfaceText())}
+              {const reason = $derived(
+                explanationText(finding, interfaceText()),
+              )}
               <details class="evidence">
                 <summary>{t('evidence')}</summary>
                 <span>

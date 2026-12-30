@@ -133,9 +133,10 @@
         <span>{t(view ? 'again' : 'analyze')}</span>
       </button>
       <button
-        class:reserved={!session.running &&
-          !session.accepting &&
-          !session.cancelling}
+        class={{
+          reserved:
+            !session.running && !session.accepting && !session.cancelling,
+        }}
         disabled={!session.canCancel}
         onclick={() => void session.cancel()}
       >
@@ -250,7 +251,7 @@
             </thead>
             <tbody>
               {#each view.cues as cue, index (cue.id)}
-                <tr class:unresolved={cue.issue !== null}>
+                <tr class={{ unresolved: cue.issue !== null }}>
                   <td>{number.format(view.cueOffset + index + 1)}</td><td
                     class="cue-text"
                   >

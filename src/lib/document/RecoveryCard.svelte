@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import { tick } from 'svelte';
   import { recoveryMessage } from './recovery-text';
   import { interfaceDateTime, interfaceText } from '../i18n/interface.svelte';
@@ -75,20 +76,21 @@
     {#if available}<p>
         {t('explanation')}
       </p>{/if}
-    <div use:followFocus>
+    <div {@attach fromAction(followFocus)}>
       {#each recovery.status.entries as entry (entry.id)}
-        {@const label =
+        {const label = $derived(
           entry.sourcePath?.split(/[\\/]/).pop() ??
-          (entry.suggestedName
-            ? entry.videoFilename
-              ? t('fromVideo', {
-                  name: entry.suggestedName,
-                  video: entry.videoFilename,
-                })
-              : entry.suggestedName
-            : entry.error
-              ? entry.id
-              : t('untitled'))}
+            (entry.suggestedName
+              ? entry.videoFilename
+                ? t('fromVideo', {
+                    name: entry.suggestedName,
+                    video: entry.videoFilename,
+                  })
+                : entry.suggestedName
+              : entry.error
+                ? entry.id
+                : t('untitled')),
+        )}
         <div class="recovery-row">
           <div class="identity" title={entry.sourcePath ?? label}>
             <span class="label">{label}</span>
@@ -120,7 +122,7 @@
               </button>
               <button
                 disabled={blocked}
-                use:focusCancel
+                {@attach focusCancel}
                 onclick={() => recovery.confirmDiscard(null)}
               >
                 {t('cancel')}

@@ -49,14 +49,13 @@
   <!-- Keep the same footprint while following is paused or a draft is pending. -->
   <span
     id={statusId}
-    class="status"
-    class:reserve={!suspended}
+    class={['status', { reserve: !suspended }]}
     data-draft={t('draft')}
   >
     <span>{draftDirty ? t('draft') : t('paused')}</span>
   </span>
   <button
-    class:reserve={!suspended}
+    class={{ reserve: !suspended }}
     aria-describedby={suspended ? statusId : undefined}
     title={suspended ? (draftDirty ? t('draft') : t('jump')) : undefined}
     aria-label={suspended ? t('jump') : undefined}

@@ -233,7 +233,7 @@
         )}
       </button>
       <button
-        class:reserved={!session.running}
+        class={{ reserved: !session.running }}
         disabled={!session.running || session.pending || session.accepting}
         onclick={() => void session.cancel()}
       >
@@ -246,8 +246,7 @@
       <p>{t('lineRules')}</p>
     </details>
     <p
-      class="status"
-      class:error={resultError}
+      class={['status', { error: resultError }]}
       role={resultError ? 'alert' : 'status'}
       title={(resultError && session.detail) || undefined}
       aria-label={resultError ? session.error : undefined}
@@ -325,9 +324,12 @@
           aria-label={t('proposal')}
         >
           {#each view.rows as row (row.cueId)}
-            {@const offset = matches?.cue === row.cueIndex ? matches.offset : 0}
-            {@const shown =
-              matches?.cue === row.cueIndex ? matches.rows : row.matches}
+            {const offset = $derived(
+              matches?.cue === row.cueIndex ? matches.offset : 0,
+            )}
+            {const shown = $derived(
+              matches?.cue === row.cueIndex ? matches.rows : row.matches,
+            )}
             <section class="row">
               <h3>{ui.t('editor:cue', { number: row.cueIndex + 1 })}</h3>
               {#if row.skipped}<p class="skip">

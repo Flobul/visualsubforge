@@ -44,8 +44,10 @@
   </div>
   <div
     bind:this={video}
-    class="video-space"
-    class:covered={status.surfaceAboveWebview || !status.loaded}
+    class={[
+      'video-space',
+      { covered: status.surfaceAboveWebview || !status.loaded },
+    ]}
     aria-label={t('surface')}
   >
     {#if !status.loaded}<p>

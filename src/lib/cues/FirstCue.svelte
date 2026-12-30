@@ -55,7 +55,7 @@
         <span class="reserve" aria-hidden="true" data-label={label}></span>
       {/each}
     </button>
-    <span id="first-cue-times" class:times={action?.kind === 'create'}>
+    <span id="first-cue-times" class={{ times: action?.kind === 'create' }}>
       {#if action?.kind === 'create'}
         {formatTime(action.startMs)} – {formatTime(action.endMs)}
       {:else}

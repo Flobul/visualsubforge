@@ -140,9 +140,9 @@
         {t('pluginInstructions', { chord: 'CmdOrCtrl+Shift', keys: 'F2–F9' })}
       </p>
       {#each registered as item (JSON.stringify([item.source, item.id]))}
-        {@const suggestion = suggestedKey(item.suggestion)}
-        {@const issue = conflict(item.key, item)}
-        {@const suggestedConflict = conflict(suggestion, item)}
+        {const suggestion = $derived(suggestedKey(item.suggestion))}
+        {const issue = $derived(conflict(item.key, item))}
+        {const suggestedConflict = $derived(conflict(suggestion, item))}
         <div class="binding-row plugin-row">
           <strong>
             {item.label}<small title={item.plugin.path}>{item.source}</small>
@@ -196,12 +196,11 @@
       <div class="binding-row" data-shortcut-action={action.id}>
         <strong>{action.label}<small>{action.groupLabel}</small></strong>
         {#each shortcutModes as mode (mode)}
-          {@const locked = [
-            'quit',
-            'focusWaveform',
-            'copyCues',
-            'pasteCues',
-          ].includes(action.id)}
+          {const locked = $derived(
+            ['quit', 'focusWaveform', 'copyCues', 'pasteCues'].includes(
+              action.id,
+            ),
+          )}
           <label>
             {t(mode)}<span>
               <input

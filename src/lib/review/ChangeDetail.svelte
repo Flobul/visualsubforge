@@ -57,7 +57,7 @@
   });
 </script>
 
-<div class:compare={editor}>
+<div class={{ compare: editor }}>
   {#if editor}
     <header>
       <KindChip kind={change.kind} />
@@ -88,9 +88,9 @@
     </div>
   {/if}
   {#if !display.inline || display.identifiers || display.characters || display.speed || change.style_changed || (editor && change.timing_changed)}
-    <div class:columns={editor} class:lines={!editor}>
+    <div class={{ columns: editor, lines: !editor }}>
       {#each ['original', 'revised'] as const as side (side)}
-        <div class:orig={side === 'original'}>
+        <div class={{ orig: side === 'original' }}>
           {#if editor}<span class="label">{t(side)}</span>{:else}<span
               class="sign"
               role="img"

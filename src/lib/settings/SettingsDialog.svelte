@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import RecoveryPanel from './RecoveryPanel.svelte';
   import type { SettingsRecovery } from './settings-recovery.svelte';
   import { presetFailureText, timingImportText } from './preset-text';
@@ -504,7 +505,9 @@
         <section hidden={!!project || !shown('language')}>
           <h4>{t('words')}</h4>
           <p>{t('wordsHelp')}</p>
-          {#each wordLanguages as key (key)}{@const label = t(key)}<label>
+          {#each wordLanguages as key (key)}{const label = $derived(
+              t(key),
+            )}<label>
               {label}<textarea
                 aria-label={label}
                 rows="4"
@@ -631,9 +634,10 @@
     <footer>
       <div
         id="settings-feedback"
-        class="feedback"
-        class:showConsent
-        class:presetPage={shown('timing') || shown('quality')}
+        class={[
+          'feedback',
+          { showConsent, presetPage: shown('timing') || shown('quality') },
+        ]}
       >
         {#if session.validation}<p class="error" role="alert">
             {interfaceText().t('shortcuts:unsaved', {
@@ -657,7 +661,7 @@
         {#if !session.validation && !session.error && !transferError && !consentError}<p
             aria-live="polite"
             aria-atomic="true"
-            use:politeStatus={session.notice}
+            {@attach fromAction(politeStatus, () => session.notice)}
           >
             {project
               ? transferNotice

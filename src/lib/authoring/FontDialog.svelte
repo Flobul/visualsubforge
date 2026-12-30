@@ -48,7 +48,7 @@
 
 {#snippet warning()}
   {#if session.error}
-    <p role="alert" title={session.detail || undefined} use:reveal>
+    <p role="alert" title={session.detail || undefined} {@attach reveal}>
       {session.error}
     </p>
   {/if}
@@ -191,7 +191,7 @@
             {/if}
           </div>
           {#if row.styles.length}<small>{row.styles.join(' · ')}</small>{/if}
-          <p class:warn={!row.checked || row.missing > 0}>
+          <p class={{ warn: !row.checked || row.missing > 0 }}>
             {row.checked
               ? t('auditCounts', {
                   total: row.characters,

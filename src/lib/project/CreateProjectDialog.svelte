@@ -142,15 +142,13 @@
       {#if error}<p bind:this={feedback} role="alert">{error}</p>{/if}
     </div>
     <fieldset
-      class="actions"
-      class:pair={!prompt.allowStandalone}
+      class={['actions', { pair: !prompt.allowStandalone }]}
       disabled={busy}
     >
       {#if prompt.allowStandalone}
         <button
           type="button"
-          class="standalone"
-          class:unavailable={saved || omitMarkersFor}
+          class={['standalone', { unavailable: saved || omitMarkersFor }]}
           disabled={!!saved || !!omitMarkersFor}
           data-variant="quiet"
           title={t('onlyHelp')}

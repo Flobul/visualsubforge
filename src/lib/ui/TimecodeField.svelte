@@ -47,7 +47,7 @@
 
 <label>
   <span>{t(edge)}</span>
-  <span class="field" class:invalid={!!errorId}>
+  <span class={['field', { invalid: !!errorId }]}>
     <button
       type="button"
       aria-label={t(edge === 'start' ? 'startBack' : 'endBack')}

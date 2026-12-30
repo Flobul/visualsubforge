@@ -106,11 +106,15 @@
   <div class="chips">
     {#each issues as issue (issue.key)}
       <span
-        class="issue"
+        class={[
+          'issue',
+          {
+            error: issue.findings.some(
+              (finding) => finding.severity === 'violation',
+            ),
+          },
+        ]}
         title={label(issue.rule)}
-        class:error={issue.findings.some(
-          (finding) => finding.severity === 'violation',
-        )}
       >
         <Chip
           active={issue === current}

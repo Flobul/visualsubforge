@@ -107,7 +107,7 @@
       >
         <ul>
           {#each page as row, index (index)}
-            {@const id = Number(row.cueId)}
+            {const id = $derived(Number(row.cueId))}
             <li>
               <button
                 disabled={!oncue}

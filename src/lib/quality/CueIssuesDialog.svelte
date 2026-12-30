@@ -67,8 +67,12 @@
           <li>
             <strong>{cueIssueLabel(issue.rule, interfaceText())}</strong>
             {#each issue.findings as finding, findingIndex (findingIndex)}
-              {@const advice = findingSummary(finding, interfaceText())}
-              {@const reason = explanationText(finding, interfaceText())}
+              {const advice = $derived(
+                findingSummary(finding, interfaceText()),
+              )}
+              {const reason = $derived(
+                explanationText(finding, interfaceText()),
+              )}
               <p>
                 {advice}<br />
                 {measurement(finding, interfaceText())} · {expectedText(

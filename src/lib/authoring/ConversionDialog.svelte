@@ -165,12 +165,12 @@
     {#if session.error && (!report || !session.current)}<p
         role="alert"
         title={session.detail || undefined}
-        use:reveal
+        {@attach reveal}
       >
         {session.error}
       </p>{/if}
     {#if session.view?.phase === 'published'}
-      <section aria-label={t('exported')} use:reveal>
+      <section aria-label={t('exported')} {@attach reveal}>
         <h3>{t('complete')}</h3>
         <p class="path">{session.view.outputPath}</p>
         <p>{t('original')}</p>
@@ -189,8 +189,10 @@
         <p class="note">{t('bounds')}</p>
         {#each report.issues as issue (issue.code)}
           <article
-            class:blocked={issue.severity === 'blocked'}
-            class:loss={issue.severity === 'loss'}
+            class={{
+              blocked: issue.severity === 'blocked',
+              loss: issue.severity === 'loss',
+            }}
           >
             <h4>
               {t(
@@ -231,7 +233,7 @@
               class="progress"
               role="alert"
               title={session.detail || undefined}
-              use:reveal
+              {@attach reveal}
             >
               {session.error}
             </p>

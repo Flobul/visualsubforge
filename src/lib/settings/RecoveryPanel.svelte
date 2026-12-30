@@ -65,7 +65,7 @@
         <p>{t('recoveryHelp')}</p>
         <ul>
           {#each info.warnings as path (path)}
-            {@const key = path.split('/')[1] ?? ''}
+            {const key = $derived(path.split('/')[1] ?? '')}
             <li>
               <strong>{label(key)}</strong> <code>{path}</code><br />
               {key === 'shortcuts' ? t('invalidBinding') : t('invalidSetting')}

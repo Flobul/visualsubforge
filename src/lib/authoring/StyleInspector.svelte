@@ -67,7 +67,7 @@
       role="alert"
       id="style-error"
       title={session.detail || undefined}
-      use:reveal
+      {@attach reveal}
     >
       {session.error}
     </p>{/if}
@@ -205,7 +205,7 @@
       </tbody>
     </table>
   {:else}<p>{t('empty')}</p>{/if}
-  <div class:feedback={session.mode && !reviewing}>
+  <div class={{ feedback: session.mode && !reviewing }}>
     <p role="status">
       {session.pending
         ? t('pending')

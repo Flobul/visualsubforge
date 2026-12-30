@@ -110,8 +110,10 @@
 </script>
 
 <header
-  class="toolbar"
-  class:mac-overlay={chrome?.overlay && chrome.platform === 'macos'}
+  class={[
+    'toolbar',
+    { 'mac-overlay': chrome?.overlay && chrome.platform === 'macos' },
+  ]}
 >
   <strong>{chrome?.menus ? 'VSF' : 'VisualSubForge'}</strong>
   {#if chrome?.menus}
@@ -175,15 +177,14 @@
     <span class="document-line">
       <span class="name">{documentName}</span>
       {#if subtitleState}<span
-          class:dirty={doc.dirty || draftDirty || doc.requiresSaveAs}
+          class={{ dirty: doc.dirty || draftDirty || doc.requiresSaveAs }}
         >
           · {subtitleState}
         </span>{/if}
     </span>
     {#if doc.loaded || status.loaded || projects.path}
       <span
-        class="project-state"
-        class:dirty={!!changes}
+        class={['project-state', { dirty: !!changes }]}
         title={`${projects.path ?? t('project')} · ${projectState}`}
       >
         {projects.path || changes ? t('project') + ' · ' : ''}{projectState}
@@ -192,8 +193,7 @@
   {/snippet}
   {#if chrome?.overlay}
     <button
-      class="filename drag-region"
-      class:save-as={doc.requiresSaveAs}
+      class={['filename drag-region', { 'save-as': doc.requiresSaveAs }]}
       data-window-drag
       aria-label={t('move')}
       title={t('drag', { name: doc.path ?? documentName })}
@@ -204,8 +204,7 @@
     </button>
   {:else}
     <span
-      class="filename"
-      class:save-as={doc.requiresSaveAs}
+      class={['filename', { 'save-as': doc.requiresSaveAs }]}
       title={doc.path ?? documentName}
     >
       {@render filename()}

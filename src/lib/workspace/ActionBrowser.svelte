@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import { interfaceText } from '../i18n/interface.svelte';
   import {
     matchesPluginAction,
@@ -191,8 +192,7 @@
 
 <dialog
   bind:this={dialog}
-  class:group-menu={!!group}
-  class:palette
+  class={{ 'group-menu': !!group, palette }}
   aria-labelledby="action-browser-title"
   onkeydown={keydown}
   oncancel={(event) => {
@@ -244,10 +244,12 @@
     {#each groups as { name, items } (name)}
       <h3>{name === 'Commands' ? t('commands') : menu(name as ActionGroup)}</h3>
       {#each items as action (action.id)}
-        {@const reason = unavailable(action.id, context, interfaceText())}
-        {@const shortcut = mac
-          ? (action.macShortcut ?? action.shortcut)
-          : action.shortcut}
+        {const reason = $derived(
+          unavailable(action.id, context, interfaceText()),
+        )}
+        {const shortcut = $derived(
+          mac ? (action.macShortcut ?? action.shortcut) : action.shortcut,
+        )}
         {#if mode === 'shortcuts'}
           <div
             class="shortcut-row"
@@ -316,10 +318,11 @@
     {#if registered.length}
       <h3>{t('plugins')}</h3>
       {#each registered as item (item)}
-        {@const shortcut =
+        {const shortcut = $derived(
           shortcuts && !pluginConflict(item.key, item, pluginActions, shortcuts)
             ? item.key
-            : ''}
+            : '',
+        )}
         {#if mode === 'shortcuts'}
           <div class="shortcut-row">
             <span>{item.label}<small>{item.source}</small></span><span>
@@ -359,7 +362,7 @@
             : t('matches', { count: matches.length })}
       </h3>
       {#each matches as { cue, number } (cue.id)}
-        {@const id = cueId(cue.id)}
+        {const id = $derived(cueId(cue.id))}
         <button
           data-result
           {id}
@@ -378,7 +381,7 @@
       id="action-empty"
       aria-live={deferSearch ? undefined : 'polite'}
       aria-atomic={deferSearch ? undefined : true}
-      use:searchStatus={empty ? t('empty') : ''}
+      {@attach fromAction(searchStatus, () => (empty ? t('empty') : ''))}
     >
       {empty ? t('empty') : ''}
     </p>

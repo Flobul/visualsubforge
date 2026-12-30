@@ -156,7 +156,7 @@
           {#each row.panels as panel (panel)}
             <button
               data-panel={panel}
-              class:destination={destination === panel}
+              class={{ destination: destination === panel }}
               disabled={pending}
               aria-label={t('place', {
                 source: panelName(selected),
@@ -240,8 +240,8 @@
   </label>
   <div class="hint scope">
     {#if projectPath}
-      <p class:reserved={!layout.remembered}>{t('projectHint')}</p>
-      <p class:reserved={layout.remembered}>{t('userHint')}</p>
+      <p class={{ reserved: !layout.remembered }}>{t('projectHint')}</p>
+      <p class={{ reserved: layout.remembered }}>{t('userHint')}</p>
     {:else}
       <p>{t('noProject')}</p>
     {/if}

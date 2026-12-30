@@ -219,8 +219,7 @@
 
 <dialog
   bind:this={dialog}
-  class:multi
-  class:compact={!!preview}
+  class={{ multi, compact: !!preview }}
   style:--header-height={headerHeight + 'px'}
   aria-labelledby="plugin-title"
   oncancel={(e) => {
@@ -306,7 +305,9 @@
     {/if}
   {:else}
     {#if folder}
-      {@const slots = maxPackages - list.retainedPackages(previous).length}
+      {const slots = $derived(
+        maxPackages - list.retainedPackages(previous).length,
+      )}
       <section class="review">
         <h3>{t('reviewFolder')}</h3>
         <p>{folder.entries[0]?.trust.root}</p>
@@ -360,7 +361,7 @@
               limit: maxPackages,
             })}
             {#if folder.entries.length > slots}
-              <span class="excess" class:reserved={selected.length <= slots}>
+              <span class={['excess', { reserved: selected.length <= slots }]}>
                 {t('overLimit', {
                   count: Math.max(1, selected.length - slots),
                 })}
@@ -473,9 +474,9 @@
         </summary>
         <p class="note">{t('gestureHint')}</p>
         {#each available as gesture (gesture.id)}
-          {@const handler = list.handler(gesture.id)}
-          {@const choices = list.gestureActions.filter(
-            (action) => action.id === gesture.id,
+          {const handler = $derived(list.handler(gesture.id))}
+          {const choices = $derived(
+            list.gestureActions.filter((action) => action.id === gesture.id),
           )}
           <div class="gesture">
             <label>
@@ -504,8 +505,7 @@
             </label>
             {#if gesture.direct && choices.some((item) => item.plugin.trust)}
               <label
-                class="direct"
-                class:reserved={!handler?.plugin.trust}
+                class={['direct', { reserved: !handler?.plugin.trust }]}
                 title={handler?.plugin.path}
               >
                 <input
@@ -653,7 +653,9 @@
               {t('defaults')}
             </p>
             {#each list.current.parameters as [key, value, unit], index (index)}
-              {@const i = session.settings.findIndex((s) => s.key === key)}
+              {const i = $derived(
+                session.settings.findIndex((s) => s.key === key),
+              )}
               <div class="parameter">
                 <span>{key} · {value} {unit}</span>
                 <button
@@ -821,10 +823,11 @@
           {t('previewFixes')}
         </button>
       {:else if Object.keys(choicesForPicker).length}
-        {@const caption =
+        {const caption = $derived(
           picked && Object.hasOwn(choicesForPicker, picked)
             ? pluginCaption(picked, choicesForPicker[picked]!, interfaceText())
-            : t('chooseAction')}
+            : t('chooseAction'),
+        )}
         <div class="action-picker">
           <select
             aria-label={t('picker')}
@@ -1066,7 +1069,7 @@
                     · {t('outside')}{/if}
                 </h4>
                 {#if row.warning}
-                  {@const { part, markup } = row.warning}
+                  {const { part, markup } = $derived(row.warning)}
                   <p role="note">
                     {#if part}<strong>
                         {t(part === 'first' ? 'splitFirst' : 'splitSecond')}
@@ -1081,9 +1084,9 @@
                   </p>
                 {/if}
                 <div class="comparison">
-                  {#each [false, true] as after (after)}{@const value = after
-                      ? row.after
-                      : row.before}
+                  {#each [false, true] as after (after)}{const value = $derived(
+                      after ? row.after : row.before,
+                    )}
                     <div>
                       <strong>{t(after ? 'after' : 'before')}</strong>
                       <p>
@@ -1109,7 +1112,7 @@
                 </div>
               </article>{/each}
           </PluginPages>
-          {#if session.detail}{@const detail = session.detail}
+          {#if session.detail}{const detail = $derived(session.detail)}
             <section aria-label={t('fullText')}>
               <h4>
                 {t(detail.after ? 'modifiedText' : 'originalText', {

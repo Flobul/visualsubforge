@@ -102,8 +102,7 @@
   </strong>
   {#snippet swatch(onFrame: boolean)}
     <div
-      class="sample"
-      class:onFrame
+      class={['sample', { onFrame }]}
       aria-label={t('sample')}
       role="img"
       style:justify-items={['start', 'center', 'end'][
@@ -181,7 +180,7 @@
     </div>
     <div>
       {#each colors as name (name)}
-        {@const color = parseColor(value(name))}
+        {const color = $derived(parseColor(value(name)))}
         <div class="color">
           <label>
             {label(name)}<input

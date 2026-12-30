@@ -51,7 +51,7 @@
       <p>{t('replaceHelp')}</p>
     {/if}
   {:else if progress}
-    <div class="progress" class:complete={!remaining}>
+    <div class={['progress', { complete: !remaining }]}>
       <strong>
         {t('checked', {
           count: progress.total,
@@ -68,8 +68,7 @@
     {#if remaining}
       {#key uncheckedPage}
         <ul
-          class="unchecked"
-          class:paged={remaining > pageSize}
+          class={['unchecked', { paged: remaining > pageSize }]}
           aria-label={t('unchecked')}
         >
           {#each progress.unchecked.slice(uncheckedPage * pageSize, (uncheckedPage + 1) * pageSize) as row (row.key + '/' + row.occurrence)}
@@ -108,7 +107,7 @@
       {/if}
     {/if}
     <div class="disclosure">
-      <div class:concealed={readable}>
+      <div class={{ concealed: readable }}>
         <p>
           {t(prompt.kind === 'report' ? 'reportIncludes' : 'includes')}
         </p>
@@ -123,7 +122,7 @@
           </label>
         {/if}
       </div>
-      {#if prompt.kind === 'report'}<p class:concealed={!readable}>
+      {#if prompt.kind === 'report'}<p class={{ concealed: !readable }}>
           {t('readableHelp')}
         </p>{/if}
     </div>

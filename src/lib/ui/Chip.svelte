@@ -13,7 +13,13 @@
   } = $props();
 </script>
 
-<button type="button" class:active aria-pressed={active} {disabled} {onclick}>
+<button
+  type="button"
+  class={{ active }}
+  aria-pressed={active}
+  {disabled}
+  {onclick}
+>
   {@render children()}
 </button>
 

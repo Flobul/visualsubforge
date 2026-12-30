@@ -268,7 +268,7 @@
         <div class="bar">
           <strong>{t('styleExamples')}</strong>
           {#each examples.slice(samplePage, samplePage + pageSize) as index (index)}
-            {@const example = cues[index]!}
+            {const example = $derived(cues[index]!)}
             <button
               aria-pressed={example.style === cue.style}
               onclick={() => {

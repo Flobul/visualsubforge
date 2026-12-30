@@ -156,10 +156,10 @@
   aria-busy={review.loadingPage}
 >
   {#if review.revertDisabledReason}<p>{review.revertDisabledReason}</p>{/if}
-  {#if review.page?.statistics}{@const s = review.page.statistics}
+  {#if review.page?.statistics}{const s = $derived(review.page.statistics)}
     <div class="overview">
       <p class="summary" data-failure={t('unavailable')}>
-        <span class:concealed={review.failureDetail !== null}>
+        <span class={{ concealed: review.failureDetail !== null }}>
           {t('count', { count: s.changes })} · {t('open', {
             count: review.page.discussion?.open ?? 0,
           })}
@@ -192,10 +192,13 @@
                 time: formatTime(i * (review.summary?.overview.width_ms ?? 0)),
               })}
               disabled={!picking && bucket.first == null}
-              class:marked={anchor === i ||
-                ((selection.startMs != null || selection.endMs != null) &&
-                  i * width < (selection.endMs ?? Infinity) &&
-                  (i + 1) * width > (selection.startMs ?? 0))}
+              class={{
+                marked:
+                  anchor === i ||
+                  ((selection.startMs != null || selection.endMs != null) &&
+                    i * width < (selection.endMs ?? Infinity) &&
+                    (i + 1) * width > (selection.startMs ?? 0)),
+              }}
               style:height={`${(100 * bucket.total) / maximum}%`}
               onclick={() => {
                 if (picking) {
@@ -231,7 +234,7 @@
       </button><button onclick={() => void review.navigate(true)}>
         {t('next')}
       </button>
-      {#if review.options}{@const options = review.options}
+      {#if review.options}{const options = $derived(review.options)}
         <details>
           <summary>{t('options')}</summary>
           <button onclick={() => void review.sceneChanges(false)}>
@@ -253,9 +256,11 @@
             })}
           </p>
           {#if s.including_additions}
-            {@const inclusive = s.including_additions}
-            {@const ratio = (count: number, value: number | null) =>
-              `${count}/${inclusive.denominator} (${percent.format(value ?? 0)} %)`}
+            {const inclusive = $derived(s.including_additions)}
+            {const ratio = $derived(
+              (count: number, value: number | null) =>
+                `${count}/${inclusive.denominator} (${percent.format(value ?? 0)} %)`,
+            )}
             <p>
               {t('includingAdditions', {
                 text: ratio(inclusive.text_cues, inclusive.text_percent),
@@ -339,7 +344,9 @@
       </button>
     {/if}
     <nav aria-label={t('filters')}>
-      {#each filters as value (value)}{@const label = filterName(value)}<button
+      {#each filters as value (value)}{const label = $derived(
+          filterName(value),
+        )}<button
           aria-label={label}
           data-count={counts[value]}
           style:--swatch={value
@@ -482,14 +489,15 @@
       {/each}
     </section>
   {/if}
-  {#each review.page?.rows ?? [] as change, index (review.rowId(change))}{@const block =
-      review.page?.blocks?.find((b) => b.row === index)}
-    {@const summary = review.rowSummary(change)}
-    {@const context = review.page?.contextRows?.includes(index)}
-    <article class:selected={review.activeRowId === review.rowId(change)}>
+  {#each review.page?.rows ?? [] as change, index (review.rowId(change))}{const block =
+      $derived(review.page?.blocks?.find((b) => b.row === index))}
+    {const summary = $derived(review.rowSummary(change))}
+    {const context = $derived(review.page?.contextRows?.includes(index))}
+    <article class={{ selected: review.activeRowId === review.rowId(change) }}>
       {#if context}<strong>{t('contextOnly')}</strong>{/if}
-      {#if block}{@const threadCount =
-          review.page?.discussion?.blockCounts[block.block.first]}
+      {#if block}{const threadCount = $derived(
+          review.page?.discussion?.blockCounts[block.block.first],
+        )}
         <div class="block-card">
           {#if threadCount}<span>
               {text.t('comments:count', {
@@ -497,7 +505,7 @@
               })}
             </span>{/if}
           {#if summary}<label
-              class:reserved={review.expanded.includes(block.block.first)}
+              class={{ reserved: review.expanded.includes(block.block.first) }}
             >
               <input
                 type="checkbox"
@@ -622,8 +630,10 @@
     </button>{/if}
   {#if review.page}
     {#if review.page.total}
-      {@const index = review.page.rows.findIndex(
-        (c) => review.rowId(c) === review.activeRowId,
+      {const index = $derived(
+        review.page.rows.findIndex(
+          (c) => review.rowId(c) === review.activeRowId,
+        ),
       )}
       <p>
         {#if index >= 0}{t('stop', {
