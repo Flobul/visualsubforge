@@ -27,6 +27,20 @@ Apache-2.0, std) for glyph checks. The index is lazy. Font scans read
 bounded files on the worker. They do not embed or install fonts.
 The release audit must include these dependencies and notices.
 
+## Plugin and desktop security updates
+
+The worker now uses the MIT-licensed rquickjs 0.15.0 family and its bundled
+QuickJS-NG snapshot for [RUSTSEC-2026-0709](https://rustsec.org/advisories/RUSTSEC-2026-0709.html).
+The worker checks the byte limit before validating the result as UTF-8.
+An invalid exception string falls back to a bounded diagnostic. The process
+boundary and resource limits still apply. Collect the engine license and the
+upstream notice for rquickjs-core from its packaged Git revision.
+
+For Linux, zbus 5.19.2 and zvariant 5.15.2 address the D-Bus disconnection
+and memory advisories. Tao 0.37.2 checks for failed X11 display opens.
+GLib 0.18.5 still carries a VariantStrIter soundness warning in the GTK 0.18
+dependency graph. Recheck it when upgrading GTK and WebKit together.
+
 ## Desktop text clipboard
 
 The desktop shell pins **arboard 3.7.0** (MIT OR Apache-2.0) with default
