@@ -46,16 +46,29 @@ impl Position {
         let [w, h] = SRT_CANVAS.map(f64::from);
         let top = y * 23. / h - f64::from(2 - vertical) * f64::from(height) / 2.;
         let row = (1. + top.round()).clamp(1., f64::from(bottom)) as u8;
-        let offsets = lines
+        // Clip the shared anchor, not each line. Otherwise the shorter line
+        // slides off-centre when the longer one hits the control cells.
+        let spans: Vec<_> = lines
             .iter()
             .map(|line| {
-                // Anchor the visible glyphs, not the CCT 00 bytes or control cells.
                 let width = line.text.nfc().count();
                 let controls = 3 + usize::from(line.color.is_some());
-                let left = x * 40. / w - f64::from(horizontal) * width as f64 / 2.;
-                let max_indent = 40_usize.saturating_sub(width + controls);
-                (left.round() - controls as f64).clamp(0., max_indent as f64) as u8
+                let before = controls as f64 + f64::from(horizontal) * width as f64 / 2.;
+                let slack = 40_usize.saturating_sub(width + controls) as f64;
+                (before, slack)
             })
+            .collect();
+        let minimum = spans.iter().map(|&(before, _)| before).fold(0., f64::max);
+        let maximum = spans
+            .iter()
+            .map(|&(before, slack)| before + slack)
+            .fold(40., f64::min);
+        // If no common anchor fits, keep each margin legal; the encoder
+        // still rejects oversized lines, never truncates them.
+        let anchor = (x * 40. / w).max(minimum).min(maximum);
+        let offsets = spans
+            .into_iter()
+            .map(|(before, slack)| (anchor - before).round().clamp(0., slack) as u8)
             .collect();
         StlPlacement {
             cue_id,

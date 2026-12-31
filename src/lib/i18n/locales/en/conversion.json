@@ -27,6 +27,7 @@
   "issue_stl_style": "Unsupported formatting, positioning or comments were removed.",
   "issue_stl_srt_position": "Extended SRT placement was fitted to the teletext grid. Check the preview.",
   "issue_stl_srt_override": "The explicit STL placement overrides the extended SRT position.",
+  "gridPlacement": "STL uses fixed-width characters on black. Placement snaps to the grid, not to individual pixels.",
   "restoreSrt": "Restore SRT placement",
   "issue_stl_rows": "Use one or two non-empty lines per subtitle.",
   "issue_stl_precision": "Choose frame rounding or align both endpoints to 40 ms.",

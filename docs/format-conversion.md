@@ -115,8 +115,11 @@ or a Save As destination. This profile does not certify broadcast readiness.
   canvas and anchor as Place Subtitle (bottom centre unless specified). The
   exporter fits the visible lines to the 40 × 23 teletext grid, reserving
   control cells and two rows per line. Placement is approximate, not pixel-exact.
-  An alignment alone selects a row and justification. An explicit STL placement
-  takes priority. Restore SRT placement to remove that override.
+  Both lines share one anchor, including near the edge of the picture. An
+  alignment alone selects a row and justification. Moving a cue in extended
+  SRT supersedes the old teletext position, including one inherited from an
+  imported master. A subsequent manual STL placement takes priority until
+  the SRT anchor changes again. Restore SRT placement to remove that override.
 - **Losses and limits:** review discarded styles, comments, attachments and
   unsupported placement. Balanced SRT bold, italic and underline are removed, not emitted
   as literal tags. Ambiguous markup, drawings, timed effects, unsupported

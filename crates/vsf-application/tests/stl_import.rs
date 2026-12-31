@@ -99,7 +99,7 @@ fn extended_srt_position_survives_review_export_and_reopening() {
                 rows[1].color,
                 rows[1].text.as_str()
             ),
-            (7, 4, 7, "Bonjour !")
+            (7, 5, 7, "Bonjour !")
         );
     }
     assert_eq!(src.source.serialize(&src.document).unwrap(), input);
@@ -151,6 +151,70 @@ fn srt_placement_obeys_anchors_limits_and_explicit_overrides() {
             .iter()
             .any(|i| i.severity != conversion::ConversionSeverity::Notice)
     );
+}
+
+#[test]
+fn static_position_replaces_inherited_staircase_but_not_new_stl_edits() {
+    let input = "1\n00:00:01,040 --> 00:00:03,000\n{\\1c&H00FFFF&}Été à Paris{\\1c}\nBonjour !\n\n";
+    let src = subtitle_formats::parse(input, None).unwrap();
+    let settings = StlSettings {
+        placements: vec![conversion::StlPlacement {
+            cue_id: "1".into(),
+            inherited: false,
+            row: Some(3),
+            align: 0,
+            offsets: vec![2, 9],
+        }],
+        ..Default::default()
+    };
+    let (master, before) =
+        conversion::propose_stl(&src.document, &src.source, OPTIONS, &settings, || Ok(())).unwrap();
+    let rows = &before[0].rows;
+    assert_eq!(
+        (
+            rows[0].row,
+            rows[0].column,
+            rows[1].column,
+            rows[0].bytes,
+            rows[0].cells
+        ),
+        (3, 6, 12, 22, 19)
+    );
+    let original = import_stl(master.bytes().unwrap()).unwrap();
+    let moved =
+        subtitle_formats::parse(&input.replace("{\\1c&", "{\\pos(79,86)}{\\1c&"), None).unwrap();
+    let project = |settings: &StlSettings| {
+        conversion::repropose_stl(
+            &moved.document,
+            &moved.source,
+            OPTIONS,
+            settings,
+            &original.origin,
+            || Ok(()),
+        )
+        .unwrap()
+    };
+    let (p, frames) = project(&original.origin.settings);
+    let rows = &frames[0].rows;
+    assert_eq!(
+        (rows[0].row, rows[1].row, rows[0].column, rows[1].column),
+        (4, 6, 4, 5)
+    );
+    assert_eq!(frames[0].inferred.as_ref().unwrap().offsets, [0, 2]);
+    let reopened = import_stl(p.bytes().unwrap()).unwrap();
+    let (again, decoded) = reexport(&reopened, &reopened.origin.settings, &reopened.origin);
+    assert_eq!(again.bytes(), p.bytes());
+    assert_eq!(decoded[0].rows[1].column, 5);
+    // A user can choose the exact original grid again after adding an SRT anchor.
+    let (restored, manual_frames) = project(&settings);
+    assert!(manual_frames[0].inferred.is_none());
+    assert_eq!(manual_frames[0].rows[0].row, 3);
+    assert_eq!(manual_frames[0].rows[1].column, 12);
+    assert_eq!(&restored.bytes().unwrap()[1037..1039], &[3, 0]);
+    let mut manual = original.origin.settings.clone();
+    manual.placements[0].row = Some(8);
+    let (_, frames) = project(&manual);
+    assert_eq!((frames[0].rows[0].row, frames[0].rows[1].column), (8, 12));
 }
 
 fn sample() -> Vec<u8> {

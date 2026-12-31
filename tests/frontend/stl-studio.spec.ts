@@ -82,6 +82,25 @@ test('STL: edit a projected SRT placement, then restore it without saving an ove
   );
   expect(data.settings.placements).toEqual([]);
 });
+test('STL: a new SRT position supersedes the earlier staircase, then allows a manual edit', async ({
+  page,
+}) => {
+  await page.goto('/tests/frontend/conversion/?language=en&studio&reposition');
+  const box = page.locator('dialog');
+  await box.locator('select').first().selectOption('stl25');
+  await box.getByText('Position by cue', { exact: true }).click();
+  await expect(box.getByLabel('Row (VP)')).toHaveValue('4', { timeout: 3000 });
+  await expect(box.getByLabel('Indent 2')).toHaveValue('2');
+  await box.getByLabel('Row (VP)').fill('8');
+  await box.getByText('Review conversion', { exact: true }).click();
+  await expect(box.getByText('Passed', { exact: true })).toBeVisible();
+  const data = JSON.parse(
+    (await page.locator('#test').getAttribute('data-studio'))!,
+  );
+  expect(data.settings.placements).toEqual([
+    { cueId: '1', row: 8, align: 0, offsets: [0, 2] },
+  ]);
+});
 for (const width of [400, 1100])
   test(`STL ${width}: profile, cue placement, proof, invalidation`, async ({
     page,

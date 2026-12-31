@@ -27,6 +27,7 @@
   "issue_stl_style": "Les éléments non pris en charge (mise en forme, positionnement ou commentaires) ont été supprimés.",
   "issue_stl_srt_position": "Le placement du SRT étendu a été adapté à la grille télétexte. Vérifiez le résultat dans l’aperçu.",
   "issue_stl_srt_override": "Le placement STL défini manuellement remplace celui du SRT étendu.",
+  "gridPlacement": "Le STL utilise des caractères de largeur fixe sur fond noir. Le placement est ajusté à la grille, pas au pixel près.",
   "restoreSrt": "Reprendre le placement SRT",
   "issue_stl_rows": "Utilisez une ou deux lignes non vides par sous-titre.",
   "issue_stl_precision": "Activez l’arrondi à l’image ou alignez le début et la fin sur des multiples de 40 ms.",

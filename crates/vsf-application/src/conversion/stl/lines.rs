@@ -271,7 +271,9 @@ fn parse(cue: &Cue, source: &Source) -> Result<Parsed, Problem> {
         state.token(&text[range.clone()], p.ass_document)?;
     }
     lines.push(line);
-    let inferred = position.map(|pos| pos.grid(cue, &lines));
+    let inferred = position
+        .filter(|_| lines.len() <= 2)
+        .map(|pos| pos.grid(cue, &lines));
     Ok(Parsed {
         lines,
         styled: state.styled,

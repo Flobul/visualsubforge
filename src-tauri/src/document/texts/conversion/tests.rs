@@ -193,7 +193,7 @@ fn extended_srt_uses_the_same_placement_in_controls_preview_and_file() {
     let (count, placement) = engine::stl_cue_layout(&current, &source);
     let placement = placement.unwrap();
     assert_eq!((count, placement.row, placement.align), (2, Some(5), 0));
-    assert_eq!(placement.offsets, [0, 1]);
+    assert_eq!(placement.offsets, [0, 2]);
     let id = docs
         .conversion_start(
             doc.generation,

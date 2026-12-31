@@ -47,6 +47,13 @@ pub(super) fn text_field(
         );
         return None;
     }
+    // Import provides the original blank rows only when the placement is
+    // inherited unchanged. A new SRT anchor supersedes both, not later edits.
+    let (placement, breaks) = if inferred.is_some() && breaks.is_some() {
+        (None, None)
+    } else {
+        (placement, breaks)
+    };
     if let Some(mapped) = &inferred {
         if placement.is_some() {
             report.issue(
