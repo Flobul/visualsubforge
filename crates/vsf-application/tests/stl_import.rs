@@ -50,6 +50,109 @@ fn reexport(
     .unwrap()
 }
 
+#[test]
+fn extended_srt_position_survives_review_export_and_reopening() {
+    let input = "1\n00:00:01,040 --> 00:00:03,000\n{\\pos(78,100)}{\\1c&H00FFFF&}Été à Paris{\\1c}\nBonjour !\n\n2\n00:00:03,200 --> 00:00:04,800\nCafé\n\n";
+    let src = subtitle_formats::parse(input, None).unwrap();
+    let (p, frames) = conversion::propose_stl(
+        &src.document,
+        &src.source,
+        OPTIONS,
+        &StlSettings::default(),
+        || Ok(()),
+    )
+    .unwrap();
+    let bytes = p.bytes().unwrap();
+    assert_eq!(&bytes[1037..1039], &[5, 0]);
+    assert_eq!(&bytes[1165..1167], &[22, 2]);
+    assert!(
+        p.report()
+            .issues
+            .iter()
+            .all(|i| i.severity == conversion::ConversionSeverity::Notice)
+    );
+    assert!(
+        p.report()
+            .issues
+            .iter()
+            .any(|i| i.code == "stl_srt_position")
+    );
+    let reopened = import_stl(bytes).unwrap();
+    let (again, decoded) = reexport(&reopened, &reopened.origin.settings, &reopened.origin);
+    assert_eq!(again.bytes().unwrap(), bytes);
+    for result in [&frames, &decoded] {
+        let rows = &result[0].rows;
+        assert_eq!(rows.len(), 2);
+        assert_eq!(
+            (
+                rows[0].row,
+                rows[0].column,
+                rows[0].color,
+                rows[0].text.as_str()
+            ),
+            (5, 4, 3, "Été à Paris")
+        );
+        assert_eq!(
+            (
+                rows[1].row,
+                rows[1].column,
+                rows[1].color,
+                rows[1].text.as_str()
+            ),
+            (7, 4, 7, "Bonjour !")
+        );
+    }
+    assert_eq!(src.source.serialize(&src.document).unwrap(), input);
+}
+
+#[test]
+fn srt_placement_obeys_anchors_limits_and_explicit_overrides() {
+    let export = |text: &str, settings: &StlSettings| {
+        let input = format!("1\n00:00:01,000 --> 00:00:02,000\n{text}\n\n");
+        let src = subtitle_formats::parse(&input, None).unwrap();
+        conversion::propose_stl(&src.document, &src.source, OPTIONS, settings, || Ok(())).unwrap()
+    };
+    let defaults = StlSettings::default();
+    let (p, frames) = export(r"{\an7\pos(192,144)}Été", &defaults);
+    assert_eq!(&p.bytes().unwrap()[1037..1039], &[13, 0]);
+    assert_eq!(frames[0].rows[0].column, 20);
+    let (p, _) = export(r"{\an9}Top", &defaults);
+    assert_eq!(&p.bytes().unwrap()[1037..1039], &[1, 3]);
+    let (p, frames) = export(r"{\pos(384,288)}<i>Fin</i>", &defaults);
+    assert_eq!(&p.bytes().unwrap()[1037..1039], &[22, 0]);
+    assert_eq!(frames[0].rows[0].column, 37);
+    assert!(p.report().issues.iter().any(|i| i.code == "stl_style"));
+    let (p, frames) = export(
+        r"{\pos(78,100)}Texte",
+        &StlSettings {
+            placements: vec![conversion::StlPlacement {
+                cue_id: "1".into(),
+                inherited: false,
+                row: Some(12),
+                align: 3,
+                offsets: vec![],
+            }],
+            ..Default::default()
+        },
+    );
+    assert_eq!(&p.bytes().unwrap()[1037..1039], &[12, 3]);
+    assert!(frames[0].inferred.is_none());
+    assert!(
+        p.report()
+            .issues
+            .iter()
+            .any(|i| i.code == "stl_srt_override")
+    );
+    let (p, frames) = export(r"{\pos(78,100)\pos(0,0)}Conflicting", &defaults);
+    assert!(frames[0].inferred.is_none());
+    assert!(
+        p.report()
+            .issues
+            .iter()
+            .any(|i| i.severity != conversion::ConversionSeverity::Notice)
+    );
+}
+
 fn sample() -> Vec<u8> {
     let mut b = fixture(&StlSettings {
         episode_title: "Épisode".into(),

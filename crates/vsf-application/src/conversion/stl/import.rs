@@ -123,24 +123,19 @@ impl StlOrigin {
         source: &Source,
         placement: Option<&StlPlacement>,
         report: &mut ConversionReport,
-        rows: &mut Vec<StlRow>,
+        frame: Option<&mut super::StlFrame>,
     ) -> Result<Option<(u8, u8, Vec<u8>)>> {
         // Import IDs are one-based ordinals, not the file's (possibly zero-based) SN.
         let record = self
             .record_for(cue.id().0)
             .and_then(|id| self.original.records.get((id - 1) as usize));
-        let rebuild = |breaks, report: &mut ConversionReport, rows: &mut Vec<StlRow>| {
+        let rebuild = |breaks, report: &mut ConversionReport, frame| {
             Ok(layout::text_field(
-                cue,
-                source,
-                placement,
-                breaks,
-                report,
-                Some(rows),
+                cue, source, placement, breaks, report, frame,
             ))
         };
         let Some(record) = record else {
-            return rebuild(None, report, rows);
+            return rebuild(None, report, frame);
         };
         let same_position = placement.is_some_and(|p| {
             p.row == record.placement.row
@@ -173,8 +168,9 @@ impl StlOrigin {
         }
         if !unchanged {
             report.issue("stl_reencoded", Severity::Loss, "Edited text or placement uses the standard teletext layout; source spacing and controls may change.", 1, Some(cue), cue.text());
-            let breaks = same_position.then(|| record.breaks());
-            return rebuild(breaks, report, rows);
+            let breaks =
+                (same_position && placement.is_some_and(|p| p.inherited)).then(|| record.breaks());
+            return rebuild(breaks, report, frame);
         }
         let mut field = record.field.clone();
         if self.normalize {
@@ -182,7 +178,10 @@ impl StlOrigin {
         }
         let p = &record.placement;
         let vp = p.row.ok_or("Missing source VP")?;
-        *rows = display(&field, vp, p.align)?.0;
+        let rows = display(&field, vp, p.align)?.0;
+        if let Some(frame) = frame {
+            frame.rows = rows;
+        }
         Ok(Some((vp, p.align, field)))
     }
 }
@@ -241,6 +240,7 @@ pub fn import_stl(bytes: &[u8]) -> Result<StlImport> {
         }
         let placement = StlPlacement {
             cue_id: id.0.to_string(),
+            inherited: true,
             row: Some(block[13]),
             align: block[14],
             offsets,

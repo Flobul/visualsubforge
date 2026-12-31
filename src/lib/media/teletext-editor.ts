@@ -38,7 +38,9 @@ export function translation(
     rows.some((r) => r.cells > 40 || !r.characters)
   )
     return null;
-  const left = -Math.min(...margins(frame, previous));
+  const left = -Math.min(
+    ...margins(frame, previous ?? frame.inferred ?? undefined),
+  );
   // Closing controls shrink to one or zero at the right edge.
   const right = Math.min(...rows.map((r) => 40 - r.column - r.characters));
   if (!Number.isFinite(left) || left > right) return null;
@@ -54,6 +56,7 @@ export function moveFrame(
   dx: number,
   dy: number,
 ): Placement | null {
+  previous ??= frame.inferred ?? undefined;
   const delta = translation(frame, previous, dx, dy);
   if (!delta || (!delta.x && !delta.y)) return null;
   return {

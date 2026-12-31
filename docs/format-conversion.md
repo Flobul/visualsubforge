@@ -111,8 +111,14 @@ or a Save As destination. This profile does not certify broadcast readiness.
   not to the named ASS style. Use one color per line. Extended SRT also accepts
   uppercase primary commands. Inline colors persist until changed or reset.
   For example, `{\1c&H00FFFF&}First{\1c}\NSecond` produces yellow then white.
+- **Extended SRT placement:** a single static `\pos` uses the same 384 × 288
+  canvas and anchor as Place Subtitle (bottom centre unless specified). The
+  exporter fits the visible lines to the 40 × 23 teletext grid, reserving
+  control cells and two rows per line. Placement is approximate, not pixel-exact.
+  An alignment alone selects a row and justification. An explicit STL placement
+  takes priority. Restore SRT placement to remove that override.
 - **Losses and limits:** review discarded styles, comments, attachments and
-  placement. Balanced SRT bold, italic and underline are removed, not emitted
+  unsupported placement. Balanced SRT bold, italic and underline are removed, not emitted
   as literal tags. Ambiguous markup, drawings, timed effects, unsupported
   characters and colors block the entire export. Text is normalized to NFC
   and encoded in the supported Latin CCT 00 subset, never transliterated.

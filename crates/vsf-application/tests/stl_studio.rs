@@ -175,6 +175,7 @@ fn placement(row: Option<u8>, align: u8, offsets: &[u8]) -> StlSettings {
     StlSettings {
         placements: vec![conversion::StlPlacement {
             cue_id: "1".into(),
+            inherited: false,
             row,
             align,
             offsets: offsets.to_vec(),
@@ -344,6 +345,7 @@ fn sparse_placements_follow_source_ids_and_review_can_be_cancelled() {
     settings.placements[0].cue_id = "42".into();
     settings.placements.push(conversion::StlPlacement {
         cue_id: "9".into(),
+        inherited: false,
         row: Some(2),
         align: 1,
         offsets: vec![],

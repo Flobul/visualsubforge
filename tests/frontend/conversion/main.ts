@@ -188,9 +188,11 @@ Object.defineProperty(window, '__TAURI_INTERNALS__', {
           }
           return requested;
         }
-        case 'stl_line_count':
+        case 'stl_cue_layout':
           host.dataset.projection = JSON.stringify(args);
-          return 1;
+          return new URLSearchParams(location.search).has('position')
+            ? [2, { cueId: '1', row: 5, align: 0, offsets: [0, 1] }]
+            : [1, null];
         case 'stl_proof':
           return structuredClone(host.dataset.failed ? stlFailed : stlPassed);
         case 'stl_save':

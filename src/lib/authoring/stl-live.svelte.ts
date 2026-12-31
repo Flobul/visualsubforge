@@ -21,8 +21,8 @@ class Studio {
   generation = $state<number | null>(null);
   revision = $state<number | null>(null);
   frames = $state.raw<StlFrame[]>([]);
-  private draft = blank();
-  private saved = blank();
+  private draft: Draft = blank();
+  private saved: Draft = blank();
   private dirty = $state(false);
   // Keep removed placements out of export, but restore them on Undo by stable ID.
   private hidden = new Map<string, Draft['settings']['placements'][number]>();

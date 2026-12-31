@@ -58,7 +58,7 @@ async function preview(page: Page) {
           state.cancelled = String(id);
           return null;
         }
-        if (command === 'stl_line_count') return 1;
+        if (command === 'stl_cue_layout') return [1, null];
         if (command === 'stl_proof') {
           if (state.reject) throw new Error('Rejected');
           if (state.hold) {

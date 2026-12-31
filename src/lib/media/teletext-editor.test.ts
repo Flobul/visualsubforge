@@ -51,6 +51,40 @@ test('snap the whole double-height block without separating its lines or using b
   assert.equal(moveFrame(frame, settings.placements[0], 0.3, 5), null);
   assert.deepEqual(settings.placements, []);
 });
+test('drag from extended SRT respects inferred margins on both axes', () => {
+  const inferred = { cueId: '4', row: 5, align: 0, offsets: [0, 1] };
+  const mapped = {
+    ...frame,
+    inferred,
+    rows: [
+      {
+        row: 5,
+        column: 4,
+        text: 'Été à Paris',
+        color: 3,
+        characters: 11,
+        cells: 17,
+        bytes: 20,
+      },
+      {
+        row: 7,
+        column: 4,
+        text: 'Bonjour !',
+        color: 7,
+        characters: 9,
+        cells: 15,
+        bytes: 15,
+      },
+    ],
+  };
+  assert.deepEqual(moveFrame(mapped, undefined, 0, 1), { ...inferred, row: 6 });
+  assert.deepEqual(moveFrame(mapped, undefined, 2, 0), {
+    ...inferred,
+    offsets: [2, 3],
+  });
+  assert.equal(moveFrame(mapped, undefined, -1, 0), null);
+});
+
 const single = {
   cueId: '5',
   rows: [{ ...frame.rows[0]!, row: 22, column: 3 }],
