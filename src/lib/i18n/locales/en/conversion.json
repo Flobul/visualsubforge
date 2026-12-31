@@ -272,5 +272,20 @@
   "backToVideo": "Close this window to see the video. Preview uses document times before STL frame rounding. Changes require a fresh review.",
   "previewLabel": "Teletext simulation",
   "previousCue": "Previous cue",
-  "nextCue": "Next cue"
+  "nextCue": "Next cue",
+  "stlGeneric": "Generic template · 25 fps",
+  "stlTf1": "TF1 · VM / SDH · v7.3",
+  "stlArte": "ARTE · recorded · v2-01-03",
+  "stlCanal": "CANAL+ · Original · v7.1 (2017)",
+  "stlCanalSdh": "CANAL+ · SDH · v7.1 (2017)",
+  "stlParamount": "Paramount · EBU STL except US linear",
+  "stlCharacters": "Characters per line",
+  "stlLines": "Lines per cue",
+  "stlSpeed": "Warn above (cps)",
+  "stlTail": "Tail margin (frames)",
+  "require_programme_title": "Require programme title",
+  "require_episode_title": "Require episode title",
+  "require_double_height": "Require double height",
+  "reject_markup": "Reject markup",
+  "stlScope": "Partial checks at 25 fps. Blank fields disable a rule. Save a named copy under Programme and delivery. Set durations and gaps in Quality profile."
 }

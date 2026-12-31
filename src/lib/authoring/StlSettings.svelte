@@ -10,11 +10,15 @@
     savePreset,
     storageKey,
     usesLastPicture,
-    basic,
-    delivery,
     type Field,
     type Preset,
   } from './stl-draft';
+  import {
+    templates,
+    numericRules,
+    switches,
+    editableRules,
+  } from './stl-templates';
   let {
     session,
     cues,
@@ -31,6 +35,13 @@
   const t = $derived(interfaceText().getFixedT(null, 'conversion'));
   const draft = $derived(session.draft);
   const settings = $derived(draft.settings);
+  const template = $derived(
+    templates.find((item) => item.json === draft.profile),
+  );
+  const parsed = $derived(editableRules(draft.profile));
+  function changeRule(key: string, value: number | boolean | undefined) {
+    if (parsed) profile(JSON.stringify({ ...parsed, [key]: value }, null, 2));
+  }
   const cue = $derived(cues[index]);
   let programme: HTMLDetailsElement;
   let rules: HTMLDetailsElement;
@@ -333,19 +344,18 @@
     <div class="fields">
       <label>
         {t('stlProfile')}<select
-          value={draft.profile === basic
-            ? 'basic'
-            : draft.profile === delivery
-              ? 'delivery'
-              : 'custom'}
+          value={template?.id ?? 'custom'}
           onchange={(e) => {
-            const v = e.currentTarget.value;
-            profile(v === 'basic' ? basic : v === 'delivery' ? delivery : '');
+            const item = templates.find(
+              (item) => item.id === e.currentTarget.value,
+            );
+            profile(item?.json ?? '');
           }}
         >
-          <option value="basic">{t('basic')}</option><option value="delivery">
-            {t('delivery')}
-          </option><option value="custom">{t('custom')}</option>
+          {#each templates as item (item.id)}<option value={item.id}>
+              {t(item.label)}
+            </option>{/each}
+          <option value="custom">{t('custom')}</option>
         </select>
       </label>
       <label>
@@ -360,6 +370,43 @@
         />
       </label>
     </div>
+    <p>{t('stlScope')}</p>
+    {#if parsed}
+      <div class="fields">
+        {#each numericRules as rule (rule.key)}
+          <label>
+            {t(rule.label)}<input
+              type="number"
+              min={rule.min}
+              max={rule.max}
+              step="1"
+              placeholder="—"
+              value={Number(parsed[rule.key] ?? NaN)}
+              onchange={(e) => {
+                const el = e.currentTarget;
+                if (el.validity.valid)
+                  changeRule(
+                    rule.key,
+                    el.value === '' ? undefined : el.valueAsNumber,
+                  );
+                else {
+                  el.value = String(parsed?.[rule.key] ?? '');
+                }
+              }}
+            />
+          </label>
+        {/each}
+        {#each switches as key (key)}
+          <label class="normalize">
+            <input
+              type="checkbox"
+              checked={parsed[key] === true}
+              onchange={(e) => changeRule(key, e.currentTarget.checked)}
+            />{t(key)}
+          </label>
+        {/each}
+      </div>
+    {/if}
     <p>{t('profileHint')}</p>
     <label>
       {t('profileFile')}<input
