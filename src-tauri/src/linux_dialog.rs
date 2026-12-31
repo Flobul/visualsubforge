@@ -174,6 +174,11 @@ async fn request_file(
         } else if conversion || matches!(kind, FileChoice::SaveSubtitles) {
             named.glob(&format!("*.{subtitle_extension}"))
         } else {
+            let named = if matches!(kind, FileChoice::Subtitles) {
+                named.glob("*.stl").glob("*.STL")
+            } else {
+                named
+            };
             named
                 .glob("*.srt")
                 .glob("*.ass")
