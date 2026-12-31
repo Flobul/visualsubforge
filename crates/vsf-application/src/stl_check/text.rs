@@ -1,7 +1,13 @@
 //! Latin teletext Text Field (Tech 3264-E §5, Appendix 2).
 use super::{Report, gsi::Header};
 
-pub(super) fn check(block: &[u8], at: usize, h: &Header, report: &mut Report) {
+pub(super) fn check(
+    block: &[u8],
+    at: usize,
+    h: &Header,
+    report: &mut Report,
+    mut delivery: Option<&mut super::profile::Inspector<'_>>,
+) {
     let tf = &block[16..];
     let start = at + 16;
     let Some(end) = tf.iter().position(|&b| b == 0x8f) else {
@@ -52,7 +58,12 @@ pub(super) fn check(block: &[u8], at: usize, h: &Header, report: &mut Report) {
             previous_double = false;
             continue;
         }
-        let line = measure(row, pos, explicit_boxes, report);
+        let line = measure(row, pos, explicit_boxes, report, delivery.as_deref_mut());
+        if line.visible
+            && let Some(qc) = delivery.as_deref_mut()
+        {
+            qc.end_line(pos, line.characters);
+        }
         report.max_row_characters = report.max_row_characters.max(line.characters);
         report.max_row_cells = report.max_row_cells.max(line.cells);
         if let Some(max) = h.mnc
@@ -112,9 +123,16 @@ struct Line {
     double: bool,
 }
 
-fn measure(row: &[u8], start: usize, explicit_boxes: bool, report: &mut Report) -> Line {
+fn measure(
+    row: &[u8],
+    start: usize,
+    explicit_boxes: bool,
+    report: &mut Report,
+    mut delivery: Option<&mut super::profile::Inspector<'_>>,
+) -> Line {
     let mut line = Line::default();
     let mut boxed = false;
+    let mut colour = 7; // White at the start of each row (EN 300 706, Table 26).
     let mut i = 0;
     while i < row.len() {
         let offset = start + i;
@@ -123,7 +141,7 @@ fn measure(row: &[u8], start: usize, explicit_boxes: bool, report: &mut Report) 
         line.cells += 1;
         let displayed = !explicit_boxes || boxed;
         match code {
-            0x01..=0x07 => (), // alpha colour; one spacing control
+            0x01..=0x07 => colour = code, // alpha colour; one spacing control
             0x0c | 0x0d => {
                 if line.visible && line.double != (code == 0x0d) {
                     report.unsupported(offset, "TF", "Mixed character heights within a line");
@@ -178,6 +196,9 @@ fn measure(row: &[u8], start: usize, explicit_boxes: bool, report: &mut Report) 
                     if displayed {
                         line.characters += 1;
                         line.visible = true;
+                        if let Some(qc) = delivery.as_deref_mut() {
+                            qc.glyph(offset, &row[i - 2..], colour, line.double);
+                        }
                     }
                 } else {
                     report.error(
@@ -190,7 +211,12 @@ fn measure(row: &[u8], start: usize, explicit_boxes: bool, report: &mut Report) 
             }
             _ if displayed => {
                 line.characters += 1;
-                line.visible |= !matches!(code, b' ' | 0xa0 | 0xff);
+                if !matches!(code, b' ' | 0xa0 | 0xff) {
+                    line.visible = true;
+                    if let Some(qc) = delivery.as_deref_mut() {
+                        qc.glyph(offset, &row[i - 1..], colour, line.double);
+                    }
+                }
             }
             _ => (),
         }
@@ -207,7 +233,7 @@ fn measure(row: &[u8], start: usize, explicit_boxes: bool, report: &mut Report) 
 }
 
 // Supported non-spacing accent + letter combinations, not a byte-to-Unicode decoder.
-fn accent(mark: u8, base: u8) -> bool {
+pub(super) fn accent(mark: u8, base: u8) -> bool {
     let letters: &[u8] = match mark {
         0xc1 | 0xc5 => b"AEIOU",
         0xc2 => b"ACEILNORSUYZ",
