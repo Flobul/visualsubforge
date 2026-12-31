@@ -23,6 +23,7 @@ export const fileFilters = {
   reviewPackage: 'filterReview',
   saveReviewPackage: 'filterSaveReview',
   comparisonReport: 'filterReport',
+  stlReport: 'filterStlReport',
   exportSrt: 'filterConverted',
   exportAss: 'filterConverted',
   exportSsa: 'filterConverted',
