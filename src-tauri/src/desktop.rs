@@ -496,6 +496,7 @@ pub enum FileChoice {
     ExportSrt,
     ExportAss,
     ExportSsa,
+    ExportStl,
     Project,
     LegacyProject,
     SaveProject,
@@ -631,6 +632,7 @@ pub async fn choose_file(
         match kind {
             FileChoice::ExportAss => "ass",
             FileChoice::ExportSsa => "ssa",
+            FileChoice::ExportStl => "stl",
             _ => "srt",
         }
     };
@@ -667,7 +669,10 @@ pub async fn choose_file(
             dialog = dialog.set_file_name(format!("Untitled.{subtitle_extension}"));
         } else if matches!(
             kind,
-            FileChoice::ExportSrt | FileChoice::ExportAss | FileChoice::ExportSsa
+            FileChoice::ExportSrt
+                | FileChoice::ExportAss
+                | FileChoice::ExportSsa
+                | FileChoice::ExportStl
         ) {
             dialog = dialog.set_file_name(format!("Converted.{subtitle_extension}"));
         }
@@ -721,7 +726,8 @@ pub async fn choose_file(
             FileChoice::SaveSubtitles
             | FileChoice::ExportSrt
             | FileChoice::ExportAss
-            | FileChoice::ExportSsa => dialog
+            | FileChoice::ExportSsa
+            | FileChoice::ExportStl => dialog
                 .add_filter(filter, &[subtitle_extension])
                 .blocking_save_file(),
         };
