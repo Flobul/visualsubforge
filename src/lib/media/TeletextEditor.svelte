@@ -307,7 +307,8 @@
       <div title={t('colorHelp')}>
         <LineColor
           disabled={locked}
-          srt={!subtitles.styled}
+          {doc}
+          text={subtitles.text}
           format={formatText}
         />
       </div>

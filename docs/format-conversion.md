@@ -82,8 +82,12 @@ For specifications that prohibit padding, use justification rather than indents.
 See [offline templates](studio-profiles.md) for quality versus delivery checks.
 
 The export draft starts with the original metadata and positions. Unchanged
-cues reuse their encoded fields. Text and placement edits may change control
-sequences or spacing; review the reported losses. Open-subtitle italics
+cues reuse their encoded fields. For edited cues, the writer first checks whether
+it can reproduce the original teletext field byte for byte. It flags a risk to
+spacing or controls only if this check fails. Other losses are checked separately.
+Line colour and placement work directly on imported STL. For SRT, the extended
+option starts checked on cues that already contain formatting or positioning tags;
+plain cues still require opt-in. Open-subtitle italics
 (80/81) block teletext delivery. Only select the removal option if losing
 these italics on the exported copy is intended. Review again after any edit.
 

@@ -623,7 +623,8 @@
             confirming ||
             editing.composing ||
             editing.discarding}
-          srt={!subtitles.styled}
+          {doc}
+          text={subtitles.text}
           format={actions.formatText}
         />
       {/key}

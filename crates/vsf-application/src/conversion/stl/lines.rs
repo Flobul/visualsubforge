@@ -192,12 +192,9 @@ impl State {
                 self.active = None;
             }
             if let Some(wrap) = command.strip_prefix('q') {
-                self.split_soft = match wrap.trim() {
-                    "" => self.default_wrap,
-                    "2" => true,
-                    "0" | "1" | "3" => false,
-                    _ => return Err(Problem::Markup),
-                };
+                self.split_soft =
+                    crate::subtitle_markup::split_soft_override(wrap, self.default_wrap)
+                        .ok_or(Problem::Markup)?;
             }
         }
         Ok(())
@@ -220,14 +217,7 @@ fn parse(cue: &Cue, source: &Source) -> Result<Parsed, Problem> {
     {
         return Err(Problem::Markup);
     }
-    let default_wrap = source
-        .ass()
-        .and_then(|s| {
-            s.script_info()
-                .iter()
-                .rfind(|(k, _)| k.eq_ignore_ascii_case("WrapStyle"))
-        })
-        .is_some_and(|(_, v)| v.trim() == "2");
+    let default_wrap = crate::subtitle_markup::split_soft_lines(source.ass());
     let position = (p.layout && matches!(source, Source::Srt(_)))
         .then(|| position::read(text))
         .flatten();
