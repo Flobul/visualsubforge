@@ -74,6 +74,12 @@ protected. Use **Export subtitles** to write to a **new** STL destination.
 Save As and text recovery cannot retain the binary origin. A [Studio project](projects.md#stl-workspace)
 can refer to the original without copying it. Keep the master and working text together.
 
+After preparing a teletext preview, pause on a visible cue and explicitly enable
+placement editing. Drag on the 40 × 23 grid or focus the block and use the arrows.
+The safe-area guides are visual aids, not delivery checks. Reset or undo placement
+locally; colour changes use the text editor. Check the new proof before export.
+For specifications that prohibit padding, use justification rather than indents.
+
 The export draft starts with the original metadata and positions. Unchanged
 cues reuse their encoded fields. Text and placement edits may change control
 sequences or spacing; review the reported losses. Open-subtitle italics
