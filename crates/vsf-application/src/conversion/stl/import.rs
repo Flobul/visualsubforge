@@ -43,6 +43,32 @@ struct Record {
 }
 
 impl Record {
+    // Check the *original* cue, not the user's new text. A normal edit is not
+    // a loss if this writer can reproduce the imported layout byte for byte.
+    fn reproducible(&self, cue: &Cue, source: &Source, report: &ConversionReport) -> bool {
+        let Ok(original) = Cue::new(cue.id(), cue.start(), cue.end(), self.text.clone()) else {
+            return false;
+        };
+        let mut probe = ConversionReport {
+            source: report.source,
+            options: report.options,
+            cues: 1,
+            output_bytes: None,
+            issues: Vec::new(),
+        };
+        layout::text_field(
+            &original,
+            source,
+            Some(&self.placement),
+            None,
+            &mut probe,
+            None,
+        )
+        .is_some_and(|(vp, align, field)| {
+            Some(vp) == self.placement.row && align == self.placement.align && field == self.field
+        })
+    }
+
     // Called only for a validated field with at most two visible lines.
     fn breaks(&self) -> [u8; 2] {
         let mut lines = self
@@ -167,7 +193,9 @@ impl StlOrigin {
             }
         }
         if !unchanged {
-            report.issue("stl_reencoded", Severity::Loss, "Edited text or placement uses the standard teletext layout; source spacing and controls may change.", 1, Some(cue), cue.text());
+            if !record.reproducible(cue, source, report) {
+                report.issue("stl_reencoded", Severity::Loss, "The standard layout cannot reproduce the original teletext field exactly. Review spacing and controls.", 1, Some(cue), cue.text());
+            }
             let breaks =
                 (same_position && placement.is_some_and(|p| p.inherited)).then(|| record.breaks());
             return rebuild(breaks, report, frame);

@@ -19,7 +19,7 @@
   "stlOriginal": "Reopen the exported STL to work from that copy. Export does not close the current document or mark it as saved.",
   "issue_stl_normalized": "Open-subtitle italics (80/81) were removed from this copy at your request.",
   "issue_stl_attributes": "Explicitly enable removal of italic controls (80/81) before rebuilding this cue.",
-  "issue_stl_reencoded": "Edited text or placement can change spacing and teletext commands. Check the rebuilt cue.",
+  "issue_stl_reencoded": "The standard layout cannot reproduce the original teletext field exactly. Review spacing and controls.",
   "issue_stl_number": "Subtitle numbering exceeds 65,535.",
   "issue_stl_profile": "Check programme metadata and the delivery profile before exporting.",
   "issue_stl_count": "This profile requires 1 to 65,535 subtitles.",

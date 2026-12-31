@@ -217,6 +217,57 @@ fn static_position_replaces_inherited_staircase_but_not_new_stl_edits() {
     assert_eq!((frames[0].rows[0].row, frames[0].rows[1].column), (8, 12));
 }
 
+#[test]
+fn a_supported_stl_edit_is_not_a_compatibility_loss() {
+    let mut input = import_stl(&fixture(&StlSettings::default())).unwrap();
+    change_first(
+        &mut input,
+        Some("{\\pos(79,93)}{\\1c&H00FFFF&}Été à Paris\n{\\1c}Bonjour !"),
+        None,
+    );
+    let (p, frames) = reexport(&input, &input.origin.settings, &input.origin);
+    assert!(
+        p.report()
+            .issues
+            .iter()
+            .any(|i| i.code == "stl_srt_position")
+    );
+    assert!(
+        p.report()
+            .issues
+            .iter()
+            .all(|i| i.severity == conversion::ConversionSeverity::Notice),
+        "{:?}",
+        p.report().issues
+    );
+    assert_eq!(frames[0].rows[0].color, 3);
+    assert_eq!(frames[0].rows[1].color, 7);
+    let mut reopened = import_stl(p.bytes().unwrap()).unwrap();
+    change_first(
+        &mut reopened,
+        Some("{\\1c&H00FF00&}Été à Paris\n{\\1c}Bonjour !"),
+        None,
+    );
+    let (updated, frames) = reexport(&reopened, &reopened.origin.settings, &reopened.origin);
+    assert_eq!(frames[0].rows[0].color, 2);
+    assert!(
+        updated
+            .report()
+            .issues
+            .iter()
+            .all(|i| i.severity == conversion::ConversionSeverity::Notice)
+    );
+    change_first(&mut reopened, Some("<i>Été à Paris</i>\nBonjour !"), None);
+    let (styled, _) = reexport(&reopened, &reopened.origin.settings, &reopened.origin);
+    assert!(
+        styled
+            .report()
+            .issues
+            .iter()
+            .any(|i| i.code == "stl_style" && i.severity == conversion::ConversionSeverity::Loss)
+    );
+}
+
 fn sample() -> Vec<u8> {
     let mut b = fixture(&StlSettings {
         episode_title: "Épisode".into(),
@@ -397,7 +448,11 @@ fn text_edits_rebuild_the_changed_field_but_keep_the_vertical_gap() {
     assert_eq!(frames[0].rows[0].text, "Revu");
     assert_eq!(frames[0].rows[0].color, 7);
     assert_eq!(frames[0].rows[1].row, 22);
-    assert!(p.report().issues.iter().any(|i| i.code == "stl_reencoded"));
+    assert!(
+        p.report().issues.iter().any(
+            |i| i.code == "stl_reencoded" && i.severity == conversion::ConversionSeverity::Loss
+        )
+    );
     let reopened = import_stl(b).unwrap();
     assert_eq!(reopened.parsed.document, input.parsed.document);
     assert_eq!(
