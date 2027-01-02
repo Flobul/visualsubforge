@@ -98,11 +98,11 @@ complete plans remain in Rust.
 
 ## Remaining gates
 
-- Verify STL import, editing, project save/reopen and reviewed export together
-  in the desktop WebView on each target platform. Rust tests and browser tests
-  with modeled IPC cover parts of this path, not the complete interaction.
-  Check real file dialogs and video placement separately. Compare the exported
-  file on an independent decoder and confirm the intended delivery requirements.
+- Run the [STL desktop workflow](../tests/desktop/README.md#optional-feature-suites)
+  on each target platform. It exercises import, editing, project save/close/reopen
+  and reviewed binary export together. The optional IRT SCF check reads that export,
+  not the input. File selections are supplied by the test. Verify real dialogs,
+  placement on video and the intended receiver and delivery profile separately.
 - Resolve retained CoreAudio loop-clear interruption and Linux Pulse clock/content
   failures on identified runtimes. The interpolation option remains unadopted;
   see [native reliability](native-reliability.md) and the
