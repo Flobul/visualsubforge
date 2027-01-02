@@ -425,6 +425,32 @@ fn distinguishes_teletext_heights_from_open_attributes_and_unsupported_controls(
 }
 
 #[test]
+fn italic_errors_keep_byte_offsets_without_consuming_teletext_cells() {
+    let mut row = vec![0x0d, 0x80];
+    row.extend([b'A'; 38]);
+    row.push(0x81);
+    let report = inspect(&text(&row));
+    assert_eq!(report.max_row_bytes, 41);
+    assert_eq!(report.max_row_characters, 38);
+    assert_eq!(report.max_row_cells, 39);
+    assert_eq!(report.status, Status::Failed);
+    assert_eq!(report.errors, 2);
+    assert_code(&text(&row), "open_attribute", 1041);
+    assert_code(&text(&row), "open_attribute", 1080);
+
+    let mut bytes = text(b"\x80  \r\xc2e  \x81");
+    let report = inspect(&bytes);
+    assert_eq!((report.max_row_characters, report.max_row_cells), (1, 2));
+    assert_code(&bytes, "open_attribute", 1040);
+    assert_code(&bytes, "open_attribute", 1048);
+    bytes[1038] = 0;
+    let manual = inspect(&bytes);
+    assert_eq!((manual.max_row_characters, manual.max_row_cells), (5, 6));
+    bytes[1045] = b'X';
+    assert_code(&bytes, "diacritic", 1044);
+}
+
+#[test]
 fn width_counts_control_cells_and_preserves_manual_margins() {
     let mut row = vec![0x0d, 1];
     for _ in 0..38 {

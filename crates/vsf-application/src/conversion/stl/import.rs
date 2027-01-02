@@ -3,6 +3,7 @@ use super::{
     ConversionReport, FRAME_MS, GSI, Severity, StlPlacement, StlRow, StlSettings, TTI, cct00, gsi,
     layout, lines,
 };
+use crate::stl_check::{italic_toggle as attribute, row_span};
 use crate::{Result, stl_check};
 use std::sync::{Arc, atomic::AtomicBool};
 use subtitle_core::{Cue, CueId, Document, Milliseconds};
@@ -75,15 +76,11 @@ impl Record {
             .field
             .split(|&b| b == 0x8a)
             .enumerate()
-            .filter(|(_, row)| row.iter().any(|&b| b != b' '))
+            .filter(|(_, row)| !row_span(row, self.placement.align).is_empty())
             .map(|(index, _)| index as u8);
         let first = lines.next().unwrap_or_default();
         [first, lines.next().map_or(1, |second| second - first)]
     }
-}
-
-fn attribute(b: &u8) -> bool {
-    matches!(b, 0x80 | 0x81)
 }
 
 impl StlOrigin {
@@ -313,13 +310,7 @@ fn display(field: &[u8], mut vp: u8, align: u8) -> Result<(Vec<StlRow>, Vec<u8>)
     let mut offsets = Vec::new();
     let mut lower_half = false;
     for raw in field.split(|&b| b == 0x8a) {
-        let mut row = raw;
-        if align != 0 {
-            row = skip_spaces(row);
-            while let Some(rest) = row.strip_suffix(b" ") {
-                row = rest;
-            }
-        }
+        let row = &raw[row_span(raw, align)];
         if row.is_empty() {
             // Some writers emit a second break for the lower half. Further
             // empty rows advance VP but must not split an editable SRT cue.
@@ -332,7 +323,8 @@ fn display(field: &[u8], mut vp: u8, align: u8) -> Result<(Vec<StlRow>, Vec<u8>)
         if rows.len() == 2 {
             return Err("More than two visible lines".into());
         }
-        let (mut line, margin) = decode_row(row, vp, align, boxed)?;
+        let visible: Vec<_> = row.iter().copied().filter(|b| !attribute(b)).collect();
+        let (mut line, margin) = decode_row(&visible, vp, align, boxed)?;
         line.bytes = raw.len() as u32;
         if align == 0 {
             offsets.push(margin);
@@ -369,14 +361,12 @@ fn decode_row(row: &[u8], vp: u8, align: u8, boxed: bool) -> Result<(StlRow, u8)
         }
     }
     let controls = row.len() - body.len();
-    let mut visible = body.to_vec();
-    visible.retain(|b| !attribute(b));
-    let text = cct00::decode(&visible).ok_or("Unsupported controls or CCT 00 character")?;
+    let text = cct00::decode(body).ok_or("Unsupported controls or CCT 00 character")?;
     if text.trim().is_empty() {
         return Err("Empty text line".into());
     }
     let characters = text.chars().count();
-    let cells = controls + characters + body.len() - visible.len();
+    let cells = controls + characters;
 
     Ok((
         StlRow {

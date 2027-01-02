@@ -1,5 +1,22 @@
 //! Latin teletext Text Field (Tech 3264-E §5, Appendix 2).
 use super::{Report, gsi::Header};
+use std::ops::Range;
+
+pub(crate) fn italic_toggle(byte: &u8) -> bool {
+    matches!(byte, 0x80 | 0x81)
+}
+
+// Keep the original indices for diagnostics. Italic toggles cannot turn
+// justification padding into text, but JC=0 must keep every margin space.
+pub(crate) fn row_span(row: &[u8], align: u8) -> Range<usize> {
+    let justify = matches!(align, 1..=3);
+    let content = |b: &u8| !italic_toggle(b) && !(justify && *b == b' ');
+    let Some(first) = row.iter().position(content) else {
+        return 0..0;
+    };
+    let last = row.iter().rposition(content).unwrap_or(first);
+    first..last + 1
+}
 
 pub(super) fn check(
     block: &[u8],
@@ -41,24 +58,22 @@ pub(super) fn check(
         let offset = next;
         next += raw.len() + 1;
         report.max_row_bytes = report.max_row_bytes.max(raw.len());
-        let mut row = raw;
-        let mut pos = offset;
-        if matches!(block[14], 1..=3) {
-            while let Some(rest) = row.strip_prefix(b" ") {
-                row = rest;
-                pos += 1;
-            }
-            while let Some(rest) = row.strip_suffix(b" ") {
-                row = rest;
-            }
-        }
+        let span = row_span(raw, block[14]);
+        let pos = offset + span.start;
+        let line = measure(
+            raw,
+            offset,
+            span,
+            explicit_boxes,
+            report,
+            delivery.as_deref_mut(),
+        );
         // Both one and two CR/LFs occur between double-height lines (Tech 3360 p. 21).
         // Only a row empty after justification can stand for the lower half.
-        if row.is_empty() && previous_double {
+        if line.cells == 0 && previous_double {
             previous_double = false;
             continue;
         }
-        let line = measure(row, pos, explicit_boxes, report, delivery.as_deref_mut());
         if line.visible
             && let Some(qc) = delivery.as_deref_mut()
         {
@@ -126,6 +141,7 @@ struct Line {
 fn measure(
     row: &[u8],
     start: usize,
+    span: Range<usize>,
     explicit_boxes: bool,
     report: &mut Report,
     mut delivery: Option<&mut super::profile::Inspector<'_>>,
@@ -138,6 +154,18 @@ fn measure(
         let offset = start + i;
         let code = row[i];
         i += 1;
+        if matches!(code, 0x80..=0x85) {
+            report.error(
+                offset,
+                "TF",
+                "open_attribute",
+                format_args!("{code:02X} is for open subtitling, not teletext"),
+            );
+            continue;
+        }
+        if !span.contains(&(i - 1)) {
+            continue;
+        }
         line.cells += 1;
         let displayed = !explicit_boxes || boxed;
         match code {
@@ -152,7 +180,7 @@ fn measure(
                 let opening = code == 0x0b;
                 let pair = row.get(i) == Some(&code);
                 // At the right edge the row itself ends the box (Tech 3360 p. 17).
-                let at_edge = !opening && i == row.len() && line.cells == 40;
+                let at_edge = !opening && i == span.end && line.cells == 40;
                 if boxed == opening || !(pair || at_edge) {
                     report.error(
                         offset,
@@ -182,14 +210,6 @@ fn measure(
                     format_args!("Control or mark {code:02X} outside the checked teletext subset"),
                 );
             }
-            0x80..=0x85 => {
-                report.error(
-                    offset,
-                    "TF",
-                    "open_attribute",
-                    format_args!("{code:02X} is for open subtitling, not teletext"),
-                );
-            }
             0xc1..=0xcf => {
                 if row.get(i).is_some_and(|&base| accent(code, base)) {
                     i += 1;
@@ -197,7 +217,7 @@ fn measure(
                         line.characters += 1;
                         line.visible = true;
                         if let Some(qc) = delivery.as_deref_mut() {
-                            qc.glyph(offset, &row[i - 2..], colour, line.double);
+                            qc.glyph(offset, &row[i - 2..span.end], colour, line.double);
                         }
                     }
                 } else {
@@ -214,7 +234,7 @@ fn measure(
                 if !matches!(code, b' ' | 0xa0 | 0xff) {
                     line.visible = true;
                     if let Some(qc) = delivery.as_deref_mut() {
-                        qc.glyph(offset, &row[i - 1..], colour, line.double);
+                        qc.glyph(offset, &row[i - 1..span.end], colour, line.double);
                     }
                 }
             }
@@ -223,7 +243,7 @@ fn measure(
     }
     if boxed && line.cells < 40 {
         report.error(
-            start + row.len(),
+            start + span.end,
             "TF",
             "box_sequence",
             "Missing end box controls before column 40",

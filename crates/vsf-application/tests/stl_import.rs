@@ -349,6 +349,11 @@ fn unboxed_attributes_are_preserved_unless_explicitly_removed() {
     assert_eq!(p.bytes().unwrap(), b);
     assert_eq!(frames[0].rows[0].text, "AB");
     assert_eq!(frames[0].rows[1].color, 7);
+    let original = &frames[0].rows[0];
+    assert_eq!(original.bytes, 6);
+    assert_eq!(original.characters, 2);
+    assert_eq!(original.column, 20);
+    assert_eq!(original.cells, 4);
     let check = |p: &Proposal| {
         vsf_application::stl_check::check(
             p.bytes().unwrap(),
@@ -364,6 +369,7 @@ fn unboxed_attributes_are_preserved_unless_explicitly_removed() {
     assert_eq!(p.bytes().unwrap(), b);
     assert_eq!(check(&p), 0);
     assert_eq!(frames[0].rows[0].bytes, 4);
+    assert_eq!(frames[0].rows[0].column, original.column);
     assert_eq!(frames[0].rows[0].cells, 4);
     assert_eq!(import_stl(&b).unwrap().parsed, input.parsed);
 }
@@ -501,6 +507,72 @@ fn with_field(field: &[u8]) -> Vec<u8> {
     b[1040..1152].fill(0x8f);
     b[1040..1040 + field.len()].copy_from_slice(field);
     b
+}
+
+#[test]
+fn italic_toggles_do_not_block_review_at_the_cell_limit() {
+    for count in [38, 39, 40] {
+        let field = [b"\r\x80".as_slice(), &vec![b'A'; count], b"\x81"].concat();
+        let mut bytes = with_field(&field);
+        bytes[251..253].copy_from_slice(b"40");
+        if count == 40 {
+            assert!(
+                import_stl(&bytes)
+                    .unwrap_err()
+                    .contains("41 teletext cells")
+            );
+            continue;
+        }
+        let input = import_stl(&bytes).unwrap();
+        assert_eq!(input.origin.open_attributes, 2);
+        let settings = &input.origin.settings;
+        let (original, before) = reexport(&input, settings, &input.origin);
+        assert_eq!(original.bytes().unwrap(), bytes);
+        let (clean, after) = reexport(&input, settings, &input.origin.normalize_open_attributes());
+        let check = |data: &[u8]| {
+            vsf_application::stl_check::check(data, &std::sync::atomic::AtomicBool::new(false))
+                .unwrap()
+        };
+        for (proposal, frames, errors) in [(&original, &before, 2), (&clean, &after, 0)] {
+            let report = check(proposal.bytes().unwrap());
+            let row = &frames[0].rows[0];
+            assert_eq!(report.errors, errors);
+            assert_eq!(report.max_row_characters, count);
+            assert_eq!(report.max_row_bytes, count + 1 + errors);
+            assert_eq!(report.max_row_cells, count + 1);
+            assert_eq!(row.cells as usize, report.max_row_cells);
+            assert_eq!(row.bytes as usize, report.max_row_bytes);
+        }
+        assert_eq!(
+            import_stl(clean.bytes().unwrap()).unwrap().parsed,
+            input.parsed
+        );
+    }
+}
+
+#[test]
+fn italic_padding_does_not_move_justified_text_when_normalized() {
+    for (jc, column) in [(2, 20), (3, 39), (1, 1), (0, 1)] {
+        let mut bytes = with_field(b"\r\x80A  \x81");
+        bytes[1038] = jc;
+        let input = import_stl(&bytes).unwrap();
+        let settings = &input.origin.settings;
+        let (original, before) = reexport(&input, settings, &input.origin);
+        assert_eq!(original.bytes().unwrap(), bytes);
+        let (clean, after) = reexport(&input, settings, &input.origin.normalize_open_attributes());
+        let first = &before[0].rows[0];
+        let last = &after[0].rows[0];
+        assert_eq!((first.column, last.column), (column, column), "JC={jc}");
+        let expected = if jc == 0 { "A  " } else { "A" };
+        assert_eq!(first.text, expected);
+        assert_eq!(first.text, last.text);
+        assert_eq!((first.bytes, last.bytes), (6, 4));
+        assert_eq!(first.cells, last.cells);
+        assert_eq!(first.characters, last.characters);
+        bytes[1040..1046].copy_from_slice(b"\rA  \x8f\x8f");
+        assert_eq!(clean.bytes().unwrap(), bytes);
+        assert_eq!(import_stl(&bytes).unwrap().parsed, input.parsed);
+    }
 }
 
 #[test]
