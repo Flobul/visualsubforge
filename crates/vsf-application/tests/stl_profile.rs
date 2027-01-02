@@ -45,6 +45,40 @@ fn header_rules_do_not_use_the_display_limits_as_editorial_lengths() {
 }
 
 #[test]
+fn revision_and_country_are_independent_delivery_requirements() {
+    let mut b = sample();
+    let both = r#""require_revision_number":true,"require_country":true"#;
+    assert_eq!(
+        inspect(&b, r#""require_country":false"#).status,
+        Status::Passed
+    );
+    let report = inspect(&b, both);
+    assert_eq!(report.structure.status, Status::Passed);
+    assert_eq!(report.status, Status::Failed);
+    let missing = |b: &[u8], rules: &str| {
+        inspect(b, rules)
+            .delivery
+            .diagnostics
+            .into_iter()
+            .map(|d| (d.field, d.offset, d.code))
+            .collect::<Vec<_>>()
+    };
+    let rn = ("RN", 236, "missing_revision_number");
+    let co = ("CO", 274, "missing_country");
+    assert_eq!(missing(&b, both), [rn, co]);
+    assert_eq!(missing(&b, r#""require_country":true"#), [co]);
+    assert_eq!(missing(&b, r#""require_revision_number":true"#), [rn]);
+    b[236..238].copy_from_slice(b"00");
+    assert_eq!(missing(&b, both), [co]);
+    b[274..277].copy_from_slice(b"FRA");
+    assert_eq!(inspect(&b, both).status, Status::Passed);
+    b[236..238].fill(b' ');
+    assert_eq!(missing(&b, both), [rn]);
+    b[236..238].copy_from_slice(b"xx");
+    assert_eq!(inspect(&b, both).structure.status, Status::Failed);
+}
+
+#[test]
 fn rejects_ambiguous_or_impossible_rules() {
     for bad in [
         "{}",
@@ -55,6 +89,8 @@ fn rejects_ambiguous_or_impossible_rules() {
         r#"{"schema_version":1,"fps":25,"langauge":"0F"}"#,
         r#"{"schema_version":1,"fps":25,"language":"FF"}"#,
         r#"{"schema_version":1,"fps":25,"language":null}"#,
+        r#"{"schema_version":1,"fps":25,"require_country":null}"#,
+        r#"{"schema_version":1,"fps":25,"require_revision_number":1}"#,
         r#"{"schema_version":1,"fps":25,"display_rows":24}"#,
         r#"{"schema_version":1,"fps":25,"programme_start":"00:00:00:25"}"#,
         r#"{"schema_version":1,"fps":25,"programme_start":"23:59:60:04"}"#,

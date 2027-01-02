@@ -67,6 +67,13 @@
     required(draft.profile, 'require_episode_title') &&
       !settings.episodeTitle?.trim(),
   );
+  const needRevision = $derived(
+    required(draft.profile, 'require_revision_number') &&
+      !settings.revisionNumber.trim(),
+  );
+  const needCountry = $derived(
+    required(draft.profile, 'require_country') && !settings.country.trim(),
+  );
   const needLast = $derived(
     usesLastPicture(draft.profile) && !draft.lastPicture.trim(),
   );
@@ -196,7 +203,7 @@
       <p>{t('attributeHint')}</p>
     {/if}
   {/if}
-  {#if needTitle || needEpisode || needLast}
+  {#if needTitle || needEpisode || needRevision || needCountry || needLast}
     <div class="required-fields">
       <strong>{t('beforeCheck')}</strong>
       {#if needTitle}<button
@@ -208,6 +215,14 @@
           onclick={() => focusInput(programme, 'episodeTitle')}
         >
           {t('enterEpisode')}
+        </button>{/if}
+      {#if needRevision}<button
+          onclick={() => focusInput(programme, 'revisionNumber')}
+        >
+          {t('enterRevision')}
+        </button>{/if}
+      {#if needCountry}<button onclick={() => focusInput(programme, 'country')}>
+          {t('enterCountry')}
         </button>{/if}
       {#if needLast}<button onclick={() => focusInput(rules, 'lastPicture')}>
           {t('enterLast')}

@@ -69,6 +69,8 @@ export const numericRules = [
 export const switches = [
   'require_programme_title',
   'require_episode_title',
+  'require_revision_number',
+  'require_country',
   'require_double_height',
   'reject_markup',
 ] as const;

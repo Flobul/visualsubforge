@@ -221,6 +221,8 @@
   "beforeCheck": "À compléter pour ce profil",
   "enterTitle": "Renseigner le titre original",
   "enterEpisode": "Renseigner le titre de l’épisode",
+  "enterRevision": "Renseigner la révision",
+  "enterCountry": "Renseigner le pays",
   "enterLast": "Indiquer la dernière image utile",
   "missingProgramme": "Titre original absent. Complétez « Programme et livraison ».",
   "missingEpisode": "Titre de l’épisode absent. Complétez « Programme et livraison ».",
@@ -292,6 +294,8 @@
   "stlTail": "Marge finale (images)",
   "require_programme_title": "Exiger le titre du programme",
   "require_episode_title": "Exiger le titre de l’épisode",
+  "require_revision_number": "Exiger le numéro de révision (RN)",
+  "require_country": "Exiger le pays (CO)",
   "require_double_height": "Exiger la double hauteur",
   "reject_markup": "Refuser les balises",
   "stlScope": "Contrôle partiel à 25 i/s. Les champs vides désactivent la règle. Pour conserver une copie, nommez le préréglage dans Programme et livraison. Les durées et les intervalles se règlent dans Profil de qualité."

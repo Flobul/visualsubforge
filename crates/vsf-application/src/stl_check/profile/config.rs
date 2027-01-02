@@ -23,6 +23,10 @@ pub(super) struct Rules {
     pub require_programme_title: bool,
     #[serde(default)]
     pub require_episode_title: bool,
+    #[serde(default)]
+    pub require_revision_number: bool,
+    #[serde(default)]
+    pub require_country: bool,
     #[serde(default, deserialize_with = "present")]
     pub max_characters: Option<usize>,
     #[serde(default, deserialize_with = "present")]

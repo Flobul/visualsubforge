@@ -51,6 +51,8 @@ values are argument errors (2); unreadable files are I/O errors (5).
   "programme_start": "01:00:00:00",
   "require_programme_title": true,
   "require_episode_title": false,
+  "require_revision_number": true,
+  "require_country": true,
   "max_characters": 36,
   "max_lines": 2,
   "require_double_height": true,
@@ -69,6 +71,11 @@ These are example limits, not the rules of any particular broadcaster.
   checks MNR (1–23), not the number of lines of text. `programme_start`
   checks TCP, not TCF, using absolute same-day `HH:MM:SS:FF`. Title switches
   check for nonblank OPT and OET, not their editorial correctness.
+- `require_revision_number` and `require_country` independently reject blank
+  RN and CO fields. Both default to false. Enable them for a recipient that
+  requires these fields, for example when validating STLXML with the IRT schema.
+  The checker does not choose a revision or a country, verify their editorial
+  meaning, or establish XML schema compliance. Older builds reject the new keys.
 - `max_characters` (1–40) counts displayed characters including interior
   spaces, not encoded bytes, spacing controls, layout outside explicit boxes
   or the MNC declaration. `max_lines` (1–23) counts lines with visible text;

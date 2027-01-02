@@ -280,6 +280,17 @@ impl Inspector<'_> {
                 format_args!("Expected programme start {tc}"),
             );
         }
+        if rules.require_revision_number && &bytes[236..238] == b"  " {
+            self.error(
+                236,
+                "RN",
+                "missing_revision_number",
+                "Expected a revision number",
+            );
+        }
+        if rules.require_country && &bytes[274..277] == b"   " {
+            self.error(274, "CO", "missing_country", "Expected a country code");
+        }
         for (required, name, at) in [
             (rules.require_programme_title, "OPT", 16),
             (rules.require_episode_title, "OET", 48),
